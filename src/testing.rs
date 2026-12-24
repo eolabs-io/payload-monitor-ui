@@ -1,6 +1,9 @@
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
+pub const DEVICE_KEY: &str = "device-key-for-tests-only";
+pub const ADMIN_KEY: &str = "admin-key-for-tests-only";
+
 /// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
 pub fn create() -> Application {
     configure().create()
@@ -23,6 +26,8 @@ pub fn configure() -> ApplicationBuilder {
             ("SEARCH_ENGINE", "database"),
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
+            ("STARFALL_ADMIN_KEY", ADMIN_KEY),
+            ("STARFALL_DEVICE_KEY", DEVICE_KEY),
             ("WORKFLOW_STORE", "memory"),
         ])
         .refresh_database()

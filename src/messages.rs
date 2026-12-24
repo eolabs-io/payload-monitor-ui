@@ -1,0 +1,198 @@
+//! The messages that boards and scripts send, as the firmware's `docs/api.md` describes them. Everything is checked
+//! here, once, so the rest of the application can trust it.
+
+use laravel::db;
+use laravel::errors::Status;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+pub const MAX_INTERVAL_S: u16 = 3600;
+const MAX_SAMPLES: usize = 100;
+/// JSON has no infinity, but arithmetic on a number this large could reach it.
+const TOO_LARGE: f64 = 1e300;
+
+#[derive(Debug, PartialEq, thiserror::Error, Status)]
+#[error("{0}")]
+#[status(400)]
+pub struct Refused(String);
+
+type Checked<T> = Result<T, Refused>;
+
+fn require(condition: bool, reason: impl Into<String>) -> Checked<()> {
+    if condition { Ok(()) } else { Err(Refused(reason.into())) }
+}
+
+/// What a board sends: its readings, and its answers to earlier commands.
+#[derive(Debug)]
+pub struct Upload {
+    pub device: String,
+    pub boot: String,
+    pub samples: Vec<Reading>,
+    pub done: Vec<String>,
+    pub rejected: Vec<String>,
+}
+
+/// One round of readings, kept exactly as the board sent it.
+#[derive(Debug)]
+pub struct Reading {
+    pub id: String,
+    pub utc_ms: i64,
+    pub json: Value,
+}
+
+impl Upload {
+    pub fn parse(body: &[u8]) -> Checked<Self> {
+        let message = parse_object(body)?;
+        let device = parse_device(&message)?;
+        let boot = parse_boot(&message)?;
+        let id_prefix = format!("{device}-{boot}-");
+
+        Ok(Self {
+            samples: parse_samples(&message, &id_prefix)?,
+            done: parse_command_ids(&message, "done")?,
+            rejected: parse_command_ids(&message, "rejected")?,
+            device,
+            boot,
+        })
+    }
+}
+
+fn parse_object(body: &[u8]) -> Checked<Map<String, Value>> {
+    match serde_json::from_slice(body) {
+        Ok(Value::Object(object)) => Ok(object),
+        Ok(_) => Err(Refused("the body must be a JSON object".into())),
+        Err(_) => Err(Refused("the body is not valid JSON".into())),
+    }
+}
+
+fn parse_device(message: &Map<String, Value>) -> Checked<String> {
+    message
+        .get("device")
+        .and_then(Value::as_str)
+        .filter(|device| (1..=16).contains(&device.len()) && device.bytes().all(|byte| byte.is_ascii_alphanumeric()))
+        .map(str::to_owned)
+        .ok_or_else(|| Refused("device must be 1 to 16 letters or digits".into()))
+}
+
+fn parse_boot(message: &Map<String, Value>) -> Checked<String> {
+    message
+        .get("boot")
+        .and_then(Value::as_str)
+        .filter(|boot| boot.len() == 8 && boot.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')))
+        .map(str::to_owned)
+        .ok_or_else(|| Refused("boot must be 8 hex digits".into()))
+}
+
+fn parse_samples(message: &Map<String, Value>, id_prefix: &str) -> Checked<Vec<Reading>> {
+    message
+        .get("samples")
+        .and_then(Value::as_array)
+        .filter(|samples| samples.len() <= MAX_SAMPLES)
+        .ok_or_else(|| Refused(format!("samples must be a list of at most {MAX_SAMPLES}")))?
+        .iter()
+        .map(|sample| parse_sample(sample, id_prefix))
+        .collect()
+}
+
+fn parse_sample(sample: &Value, id_prefix: &str) -> Checked<Reading> {
+    let fields = sample
+        .as_object()
+        .ok_or_else(|| Refused("each sample must be an object".into()))?;
+    let id = fields
+        .get("id")
+        .and_then(Value::as_str)
+        .filter(|id| id.strip_prefix(id_prefix).is_some_and(is_counter))
+        .ok_or_else(|| Refused("a sample id must be device-boot-number".into()))?;
+    let utc_ms = fields
+        .get("utc_ms")
+        .and_then(Value::as_i64)
+        .filter(|utc_ms| *utc_ms >= 0)
+        .ok_or_else(|| Refused("utc_ms must be a whole number".into()))?;
+    for (name, value) in fields {
+        require(
+            name == "id" || is_measurement(value),
+            format!("{name} must be a number or null"),
+        )?;
+    }
+
+    Ok(Reading {
+        id: id.to_owned(),
+        utc_ms,
+        json: sample.clone(),
+    })
+}
+
+fn is_counter(text: &str) -> bool {
+    (1..=10).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn is_measurement(value: &Value) -> bool {
+    value.is_null() || value.as_f64().is_some_and(|number| number.abs() < TOO_LARGE)
+}
+
+fn parse_command_ids(message: &Map<String, Value>, name: &str) -> Checked<Vec<String>> {
+    message
+        .get(name)
+        .and_then(Value::as_array)
+        .and_then(|ids| ids.iter().map(|id| id.as_str().map(str::to_owned)).collect())
+        .ok_or_else(|| Refused(format!("{name} must be a list of command ids")))
+}
+
+/// What one command asks a board to do.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, db::Json)]
+pub struct Actions {
+    #[serde(flatten)]
+    pub settings: Settings,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sample_now: bool,
+}
+
+/// What a board forgets when it loses power.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Settings {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_sample_interval_s: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub set_send_interval_s: Option<u16>,
+}
+
+impl Settings {
+    /// These settings with any newer ones on top.
+    pub fn updated_by(self, newer: Self) -> Self {
+        Self {
+            set_sample_interval_s: newer.set_sample_interval_s.or(self.set_sample_interval_s),
+            set_send_interval_s: newer.set_send_interval_s.or(self.set_send_interval_s),
+        }
+    }
+}
+
+/// A command from a script: which board, and what it should do.
+pub fn parse_command(body: &[u8]) -> Checked<(String, Actions)> {
+    let message = parse_object(body)?;
+    let device = parse_device(&message)?;
+    let mut actions = Actions::default();
+
+    for (name, value) in message.iter().filter(|(name, _)| *name != "device") {
+        let accepted = match name.as_str() {
+            "set_sample_interval_s" => set_interval(&mut actions.settings.set_sample_interval_s, value),
+            "set_send_interval_s" => set_interval(&mut actions.settings.set_send_interval_s, value),
+            "sample_now" => {
+                actions.sample_now = value == &Value::Bool(true);
+                actions.sample_now
+            }
+            _ => false,
+        };
+        require(accepted, format!("{name} is unknown or its value is not allowed"))?;
+    }
+    require(actions != Actions::default(), "the command has no action")?;
+
+    Ok((device, actions))
+}
+
+fn set_interval(interval_s: &mut Option<u16>, value: &Value) -> bool {
+    *interval_s = value
+        .as_u64()
+        .and_then(|seconds| u16::try_from(seconds).ok())
+        .filter(|seconds| (1..=MAX_INTERVAL_S).contains(seconds));
+    interval_s.is_some()
+}

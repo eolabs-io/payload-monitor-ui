@@ -1,0 +1,160 @@
+use app::testing::{ADMIN_KEY, DEVICE_KEY};
+use laravel::testing::prelude::*;
+use serde_json::Value;
+
+use crate::{BOOT, list, sample, send, upload, with};
+
+#[laravel::test]
+async fn saves_readings_as_they_were_sent(app: Application) {
+    let reading = with(&sample(1), json!({ "MT-104_%RH": null, "VT-105X_m/s2": -0.049 }));
+
+    app.post("/v1/samples")
+        .token(DEVICE_KEY)
+        .json(upload(vec![reading.clone()]))
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({ "saved": 1, "commands": [] }));
+
+    let stored = list(&app, "/v1/samples").await;
+    assert_eq!(stored[0].to_string(), reading.to_string());
+}
+
+#[laravel::test]
+async fn saves_each_reading_once_but_counts_it_as_saved(app: Application) {
+    send(&app, upload(vec![sample(1), sample(2)])).await;
+
+    app.post("/v1/samples")
+        .token(DEVICE_KEY)
+        .json(upload(vec![sample(2), sample(3)]))
+        .await
+        .assert_exact_json(json!({ "saved": 2, "commands": [] }));
+
+    assert_eq!(list(&app, "/v1/samples").await, [sample(3), sample(2), sample(1)]);
+}
+
+#[laravel::test]
+async fn accepts_a_request_without_readings(app: Application) {
+    app.post("/v1/samples")
+        .token(DEVICE_KEY)
+        .json(upload(vec![]))
+        .await
+        .assert_ok()
+        .assert_exact_json(json!({ "saved": 0, "commands": [] }));
+}
+
+#[laravel::test]
+async fn accepts_json_whatever_the_content_type_says(app: Application) {
+    for content_type in ["application/x-www-form-urlencoded", "text/plain"] {
+        app.post("/v1/samples")
+            .token(DEVICE_KEY)
+            .header("content-type", content_type)
+            .body(upload(vec![sample(1)]).to_string())
+            .await
+            .assert_ok();
+    }
+    assert_eq!(list(&app, "/v1/samples").await, [sample(1)]);
+}
+
+#[laravel::test]
+async fn limits_how_many_readings_are_returned(app: Application) {
+    send(&app, upload((0..100).map(sample).collect())).await;
+    send(&app, upload(vec![sample(100)])).await;
+
+    assert_eq!(list(&app, "/v1/samples").await.len(), 100);
+    assert_eq!(list(&app, "/v1/samples?limit=2").await, [sample(100), sample(99)]);
+    assert_eq!(list(&app, "/v1/samples?limit=1000").await.len(), 101);
+    for bad in ["0", "1001", "-1", "x"] {
+        app.get(&format!("/v1/samples?limit={bad}"))
+            .token(ADMIN_KEY)
+            .await
+            .assert_status(400);
+    }
+}
+
+#[laravel::test]
+async fn the_newest_reading_is_first_even_if_it_arrived_first(app: Application) {
+    send(&app, upload(vec![sample(5)])).await;
+    send(&app, upload(vec![sample(4)])).await;
+
+    assert_eq!(list(&app, "/v1/samples").await, [sample(5), sample(4)]);
+}
+
+#[laravel::test]
+async fn refuses_malformed_uploads_whole(app: Application) {
+    let good = upload(vec![sample(1)]);
+    let second = |changes: Value| upload(vec![sample(1), with(&sample(2), changes)]).to_string();
+    let changed = |changes: Value| with(&good, changes).to_string();
+    let bad_bodies = [
+        ("empty", String::new()),
+        ("not JSON", "{".into()),
+        ("nested too deeply", "[".repeat(100_000)),
+        ("huge number", good.to_string().replace("23.437", &"1".repeat(400))),
+        ("infinite", good.to_string().replace("23.437", "1e999")),
+        ("very large number", good.to_string().replace("23.437", "1e300")),
+        ("not a number", good.to_string().replace("23.437", "NaN")),
+        ("not an object", "[]".into()),
+        (
+            "no device",
+            json!({ "boot": BOOT, "samples": [], "done": [], "rejected": [] }).to_string(),
+        ),
+        ("bad device", changed(json!({ "device": "SF 1" }))),
+        ("empty device", changed(json!({ "device": "" }))),
+        ("long device", changed(json!({ "device": "A".repeat(17) }))),
+        ("device type", changed(json!({ "device": 1 }))),
+        ("upper case boot", changed(json!({ "boot": "8F3A21C4" }))),
+        ("short boot", changed(json!({ "boot": "8f3a21c" }))),
+        ("boot type", changed(json!({ "boot": null }))),
+        ("samples type", changed(json!({ "samples": {} }))),
+        ("sample type", changed(json!({ "samples": [sample(1), 5] }))),
+        ("too many", upload((0..101).map(sample).collect()).to_string()),
+        ("id from another board", second(json!({ "id": "SF2-8f3a21c4-2" }))),
+        ("id from another boot", second(json!({ "id": "SF1-00000000-2" }))),
+        ("id without number", second(json!({ "id": "SF1-8f3a21c4-" }))),
+        ("id with a sign", second(json!({ "id": "SF1-8f3a21c4-+2" }))),
+        (
+            "id with a long number",
+            second(json!({ "id": "SF1-8f3a21c4-12345678901" })),
+        ),
+        ("id type", second(json!({ "id": 2 }))),
+        (
+            "no time",
+            upload(vec![sample(1), json!({ "id": "SF1-8f3a21c4-2" })]).to_string(),
+        ),
+        ("time type", second(json!({ "utc_ms": 1.5 }))),
+        ("time true", second(json!({ "utc_ms": true }))),
+        ("negative time", second(json!({ "utc_ms": -1 }))),
+        ("time too big", second(json!({ "utc_ms": 1_u64 << 63 }))),
+        ("text reading", second(json!({ "PT-103_bar": "1" }))),
+        ("true reading", second(json!({ "PT-103_bar": true }))),
+        ("done type", changed(json!({ "done": "cmd-1" }))),
+        ("done item type", changed(json!({ "done": [1] }))),
+        ("rejected type", changed(json!({ "rejected": null }))),
+    ];
+
+    for (name, body) in bad_bodies {
+        let reply = app.post("/v1/samples").token(DEVICE_KEY).body(body).await;
+        assert_eq!(reply.status(), 400, "{name}");
+        let reply: Value = reply.json();
+        assert!(!reply["error"].as_str().unwrap().is_empty(), "{name}");
+    }
+    app.assert_database_empty("samples").await;
+}
+
+#[laravel::test]
+async fn accepts_the_extremes_the_contract_allows(app: Application) {
+    let device = "A".repeat(16);
+    let extreme = json!({ "id": format!("{device}-{BOOT}-1234567890"), "utc_ms": i64::MAX, "TT-101_degC": -9e299 });
+
+    send(&app, with(&upload(vec![extreme.clone()]), json!({ "device": device }))).await;
+    assert_eq!(list(&app, "/v1/samples").await, [extreme]);
+}
+
+#[laravel::test]
+async fn refuses_a_body_that_is_too_big(app: Application) {
+    app.post("/v1/samples")
+        .token(DEVICE_KEY)
+        .body("x".repeat(256 * 1024 + 1))
+        .await
+        .assert_status(413)
+        .assert_json_structure(json!(["error"]));
+}
