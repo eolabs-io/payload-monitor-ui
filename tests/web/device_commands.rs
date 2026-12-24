@@ -10,13 +10,14 @@ async fn queues_a_command_and_lists_it(app: Application) -> laravel::Result<()> 
 
     app.post("/devices/SF1/commands")
         .acting_as(&user)
+        .from("/?device=SF1&range=day")
         .form([
             ("set_sample_interval_s", "10"),
             ("set_send_interval_s", ""),
             ("sample_now", "on"),
         ])
         .await
-        .assert_redirect_to("/?device=SF1");
+        .assert_redirect_to("/?device=SF1&range=day");
 
     app.get("/")
         .acting_as(&user)

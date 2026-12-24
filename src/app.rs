@@ -42,7 +42,3 @@ pub fn configure() -> ApplicationBuilder {
             });
         })
 }
-
-pub fn create() -> Application {
-    configure().create()
-}

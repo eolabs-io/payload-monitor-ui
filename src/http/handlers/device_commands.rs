@@ -33,5 +33,5 @@ pub async fn store(device: Device, Valid(form): Valid<NewCommand>) -> laravel::R
         format!("Queued. {} collects it the next time it sends.", device.name),
     )?;
 
-    Ok(Redirect::to(format!("/?device={}", device.name)))
+    Ok(Redirect::back())
 }

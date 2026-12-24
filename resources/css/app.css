@@ -6,9 +6,64 @@
 @source not '../../storage';
 @source not '../../target';
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+:root {
+    color-scheme: light dark;
+    --page: #f9f9f9;
+    --surface: #ffffff;
+    --ink: #191919;
+    --muted: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --line: rgb(11 11 11 / 0.1);
+    --critical: #b42525;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #0b0b0b;
+        --surface: #191919;
+        --ink: #efefef;
+        --muted: #9c9c9c;
+        --grid: #303030;
+        --axis: #474747;
+        --line: rgb(255 255 255 / 0.1);
+        --critical: #ff8a8a;
+        --series-1: #338ced;
+        --series-2: #e76624;
+        --series-3: #00a888;
+    }
+}
+
+@theme inline {
+    --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --color-page: var(--page);
+    --color-surface: var(--surface);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-grid: var(--grid);
+    --color-axis: var(--axis);
+    --color-line: var(--line);
+    --color-critical: var(--critical);
+}
+
+@layer components {
+    .card {
+        @apply rounded-lg border border-line bg-surface p-4;
+    }
+
+    .field {
+        @apply w-full rounded-md border border-axis bg-surface px-3 py-2 text-ink;
+    }
+
+    .button {
+        @apply cursor-pointer rounded-md bg-ink px-4 py-2 font-medium text-page disabled:opacity-50;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--series-1);
+    outline-offset: 2px;
 }

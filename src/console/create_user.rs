@@ -12,13 +12,13 @@ pub async fn create_user(console: &mut Console) -> laravel::Result<u8> {
     let email = console
         .ask("Email")
         .required(true)
-        .validate(check_email)
+        .validate(|email: &String| check_email(email))
         .await?
         .to_lowercase();
     let password = console
         .password("Password")
         .required(true)
-        .validate(check_password)
+        .validate(|password: &String| check_password(password))
         .await?;
 
     if User::query().filter(User::email.eq(&email)).exists().await? {
@@ -36,7 +36,7 @@ pub async fn create_user(console: &mut Console) -> laravel::Result<u8> {
     Ok(0)
 }
 
-fn check_email(email: &String) -> Result<(), &'static str> {
+fn check_email(email: &str) -> Result<(), &'static str> {
     if email.contains('@') {
         Ok(())
     } else {
@@ -44,7 +44,7 @@ fn check_email(email: &String) -> Result<(), &'static str> {
     }
 }
 
-fn check_password(password: &String) -> Result<(), String> {
+fn check_password(password: &str) -> Result<(), String> {
     if password.chars().count() >= MIN_PASSWORD_LENGTH {
         Ok(())
     } else {
