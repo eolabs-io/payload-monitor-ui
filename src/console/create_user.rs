@@ -11,13 +11,11 @@ pub async fn create_user(console: &mut Console) -> laravel::Result<u8> {
     let name = console.ask("Name").required(true).await?;
     let email = console
         .ask("Email")
-        .required(true)
         .validate(|email: &String| check_email(email))
         .await?
         .to_lowercase();
     let password = console
         .password("Password")
-        .required(true)
         .validate(|password: &String| check_password(password))
         .await?;
 

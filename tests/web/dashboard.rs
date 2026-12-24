@@ -73,7 +73,7 @@ async fn a_range_shows_only_its_own_readings_oldest_first(app: Application) -> l
         ("week", vec![2.0, 3.0, 5.0]),
         ("nonsense", vec![3.0, 4.0, 5.0]),
     ] {
-        app.get(&format!("/?range={range}"))
+        app.get(format!("/?range={range}"))
             .acting_as(&user)
             .await
             .assert_inertia()

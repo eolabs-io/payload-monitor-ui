@@ -21,7 +21,7 @@ export function niceTicks(min: number, max: number): number[] {
     const last = Math.ceil(max / step);
     const decimals = decimalsOf(step);
 
-    return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toFixed(decimals)) + 0);
+    return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toFixed(decimals)));
 }
 
 /** How many decimals it takes to write multiples of a round step. */

@@ -38,6 +38,8 @@ describe('valueOf and formatValue', () => {
         expect(valueOf({ ...base, a: null }, 'a')).toBeNull();
         expect(valueOf(base, 'a')).toBeNull();
         expect(valueOf({ ...base, a: 0 }, 'a')).toBe(0);
+        expect(valueOf(null, 'a')).toBeNull();
+        expect(formatValue(0.5, 1)).toBe('0.5');
         expect(formatValue(null, 2)).toBe('–');
         expect(formatValue(-0.0491, 2)).toBe('−0.05');
         expect(formatValue(-0.001, 2)).toBe('0.00');

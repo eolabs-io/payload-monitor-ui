@@ -22,7 +22,7 @@ async fn each_key_opens_only_its_own_doors(app: Application) {
             } else {
                 app.post(address).json(body.clone())
             };
-            let reply = request.header("authorization", &format!("Bearer {key}")).await;
+            let reply = request.header("authorization", format!("Bearer {key}")).await;
             let expected = if key == right_key { 200 } else { 401 };
             assert_eq!(reply.status(), expected, "{method} {address} with {key:?}");
         }
@@ -33,7 +33,7 @@ async fn each_key_opens_only_its_own_doors(app: Application) {
 async fn the_key_must_be_a_bearer_token(app: Application) {
     for value in [ADMIN_KEY.to_owned(), format!("Basic {ADMIN_KEY}")] {
         app.get("/v1/samples")
-            .header("authorization", &value)
+            .header("authorization", value)
             .await
             .assert_status(401);
     }

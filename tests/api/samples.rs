@@ -64,7 +64,7 @@ async fn limits_how_many_readings_are_returned(app: Application) {
     assert_eq!(list(&app, "/v1/samples?limit=2").await, [sample(100), sample(99)]);
     assert_eq!(list(&app, "/v1/samples?limit=1000").await.len(), 101);
     for bad in ["0", "1001", "-1", "x"] {
-        app.get(&format!("/v1/samples?limit={bad}"))
+        app.get(format!("/v1/samples?limit={bad}"))
             .token(ADMIN_KEY)
             .await
             .assert_status(400);
@@ -84,6 +84,8 @@ async fn refuses_malformed_uploads_whole(app: Application) {
     let good = upload(vec![sample(1)]);
     let second = |changes: Value| upload(vec![sample(1), with(&sample(2), changes)]).to_string();
     let changed = |changes: Value| with(&good, changes).to_string();
+    // No samples, whose ids would be refused as well...
+    let without_samples = |changes: Value| with(&upload(vec![]), changes).to_string();
     let bad_bodies = [
         ("empty", String::new()),
         ("not JSON", "{".into()),
@@ -97,13 +99,13 @@ async fn refuses_malformed_uploads_whole(app: Application) {
             "no device",
             json!({ "boot": BOOT, "samples": [], "done": [], "rejected": [] }).to_string(),
         ),
-        ("bad device", changed(json!({ "device": "SF 1" }))),
-        ("empty device", changed(json!({ "device": "" }))),
-        ("long device", changed(json!({ "device": "A".repeat(17) }))),
-        ("device type", changed(json!({ "device": 1 }))),
-        ("upper case boot", changed(json!({ "boot": "8F3A21C4" }))),
-        ("short boot", changed(json!({ "boot": "8f3a21c" }))),
-        ("boot type", changed(json!({ "boot": null }))),
+        ("bad device", without_samples(json!({ "device": "SF 1" }))),
+        ("empty device", without_samples(json!({ "device": "" }))),
+        ("long device", without_samples(json!({ "device": "A".repeat(17) }))),
+        ("device type", without_samples(json!({ "device": 1 }))),
+        ("upper case boot", without_samples(json!({ "boot": "8F3A21C4" }))),
+        ("short boot", without_samples(json!({ "boot": "8f3a21c" }))),
+        ("boot type", without_samples(json!({ "boot": null }))),
         ("samples type", changed(json!({ "samples": {} }))),
         ("sample type", changed(json!({ "samples": [sample(1), 5] }))),
         ("too many", upload((0..101).map(sample).collect()).to_string()),
@@ -143,10 +145,13 @@ async fn refuses_malformed_uploads_whole(app: Application) {
 #[laravel::test]
 async fn accepts_the_extremes_the_contract_allows(app: Application) {
     let device = "A".repeat(16);
-    let extreme = json!({ "id": format!("{device}-{BOOT}-1234567890"), "utc_ms": i64::MAX, "TT-101_degC": -9e299 });
+    let id = |number: &str| format!("{device}-{BOOT}-{number}");
+    let last = json!({ "id": id("1234567890"), "utc_ms": i64::MAX, "TT-101_degC": -9e299 });
+    let first = json!({ "id": id("0"), "utc_ms": 0 });
+    let samples = vec![first.clone(), last.clone()];
 
-    send(&app, with(&upload(vec![extreme.clone()]), json!({ "device": device }))).await;
-    assert_eq!(list(&app, "/v1/samples").await, [extreme]);
+    send(&app, with(&upload(samples), json!({ "device": device }))).await;
+    assert_eq!(list(&app, "/v1/samples").await, [last, first]);
 }
 
 #[laravel::test]

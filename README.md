@@ -1,38 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# starfall-ui
 
-## About Laravel
+The server for Starfall boards (`../nxp/starfall`), and the page where people
+read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/docs)
+(beta), Inertia, React and SQLite.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+- **Boards** send readings to `/v1/samples` and collect commands. The contract is
+  `docs/api.md` in the firmware; this replaces its test server,
+  `server/starfall_server.py`, on the same port with the same messages.
+- **People** log in at `/` to see charts and a table for four time ranges, and to
+  send a board a command. The page refreshes every 5 seconds.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Set up
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Needs Rust 1.101 (`rust-toolchain.toml`), Node.js 22 or later and the
+[Laravel CLI](https://laravel.com/rust/docs/installation). On an Apple silicon Mac,
+`rustup` itself must be the arm64 build, or linking fails with "unable to load
+libxcrun".
 
-## Learning Laravel
+    npm install
+    cp .env.example .env            # only if there is no .env yet
+    laravel key:generate            # only for a new .env
+    laravel migrate
+    laravel user:create             # there is no public sign-up
+    laravel dev                     # http://localhost:8080
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+`.env` needs two different keys, each made with `openssl rand -hex 32`:
 
-## Contributing
+| Variable | Held by | May |
+|---|---|---|
+| `STARFALL_DEVICE_KEY` | the boards | send readings, collect commands |
+| `STARFALL_ADMIN_KEY` | scripts | read readings, send commands |
 
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
+The server refuses to start without them.
 
-## Code of Conduct
+## Try it without a board
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The firmware's pretend board reads its keys from its own `server/keys.env`. Give
+both the same keys, then:
 
-## Security Vulnerabilities
+    ../nxp/starfall/server/run_simulator.sh
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+## A real board
 
-## License
+The server answers only this computer until `SERVER_HOST=0.0.0.0` is set. It speaks
+plain HTTP: before it goes on the internet, put HTTPS in front of it, or anyone on
+the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Layout
+
+- `src/messages.rs`: checks every message; nothing else trusts raw input
+- `src/actions/uploads.rs`: saves an upload and picks the commands to send back
+- `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
+- `resources/js/lib/`: chart arithmetic and the list of instruments
+- `tests/api/`: the contract, ported from the firmware's `test_server.py`
+- `tests/web/`: what people can do
+
+## Good to know
+
+- Nothing is ever deleted. One board sampling every second adds about 86,000
+  readings a day.
+- Charts show at most about 300 readings: the last one in each equal part of the
+  period, not an average. Short peaks can be missing from longer periods.
+- A reading with an unknown name gets a chart of its own, so new firmware
+  works before this app knows the instrument.
+
+## Check
+
+    cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+    npm run check && npm test && npm run build
+
+The unclebob `mutator` reports every Rust mutant here as killed, because its workers
+fail even without a mutation. Mutate a copy that includes `storage/` and `.env`
+instead, and check that the copy passes first.

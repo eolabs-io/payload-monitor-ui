@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { linePath, nearest, niceTicks } from './chart';
+import { decimalsOf, linePath, nearest, niceTicks } from './chart';
 
 describe('niceTicks', () => {
     it('covers the values with round steps', () => {
@@ -21,6 +21,20 @@ describe('niceTicks', () => {
         expect(ticks.at(-1)).toBeGreaterThanOrEqual(1.01325);
         expect(new Set(ticks).size).toBe(ticks.length);
         expect(ticks.length).toBeLessThan(7);
+    });
+});
+
+describe('niceTicks and decimalsOf', () => {
+    it('uses a step that fits exactly', () => {
+        expect(niceTicks(0, 3)).toEqual([0, 1, 2, 3]);
+    });
+
+    it('gives a large constant value room in proportion', () => {
+        expect(niceTicks(1000, 1000)).toEqual([990, 1000, 1010]);
+    });
+
+    it('writes steps with just enough decimals', () => {
+        expect([5, 1, 0.2, 0.1, 0.001].map(decimalsOf)).toEqual([0, 0, 1, 1, 3]);
     });
 });
 
@@ -51,6 +65,13 @@ describe('linePath', () => {
         expect(linePath([...fast, ...slow]).match(/M/g)).toHaveLength(1);
     });
 
+    it('judges a gap by its neighbours, however few or close they are', () => {
+        const path = (...xs: number[]) => linePath(xs.map((x) => ({ x, y: 0 })));
+        expect(path(0, 50)).toBe('M0 0L50 0');
+        expect(path(0, 10, 50)).toBe('M0 0L10 0M50 0h0');
+        expect(path(0, 0.5, 10)).toBe('M0 0L0.5 0M10 0h0');
+    });
+
     it('draws a single reading as a dot, and nothing as nothing', () => {
         expect(linePath([{ x: 4, y: 5 }])).toBe('M4 5h0');
         expect(linePath([])).toBe('');
@@ -62,6 +83,7 @@ describe('nearest', () => {
         const readings = [10, 20, 30].map((utc_ms) => ({ id: String(utc_ms), utc_ms }));
         expect(nearest(readings, 24)?.utc_ms).toBe(20);
         expect(nearest(readings, 26)?.utc_ms).toBe(30);
+        expect(nearest(readings, 25)?.utc_ms).toBe(20);
         expect(nearest(readings, -5)?.utc_ms).toBe(10);
         expect(nearest([], 5)).toBeUndefined();
     });

@@ -4,7 +4,11 @@ use laravel::testing::prelude::*;
 #[laravel::test]
 async fn people_log_in_and_out(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    app.get("/login").await.assert_ok().assert_inertia().component("Login");
+    let page = app.get("/login").await;
+    page.assert_ok()
+        .assert_see_html(r#""encryptHistory":true"#)
+        .assert_inertia()
+        .component("Login");
 
     let form = [("email", user.email.to_uppercase()), ("password", "password".into())];
     let response = app.post("/login").form(form).await;
