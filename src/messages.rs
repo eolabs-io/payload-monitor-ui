@@ -6,7 +6,7 @@ use laravel::errors::Status;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-pub const MAX_INTERVAL_S: u16 = 3600;
+const MAX_INTERVAL_S: u16 = 3600;
 const MAX_SAMPLES: usize = 100;
 /// JSON has no infinity, but arithmetic on a number this large could reach it.
 const TOO_LARGE: f64 = 1e300;

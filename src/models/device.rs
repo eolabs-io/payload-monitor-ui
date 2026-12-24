@@ -1,7 +1,7 @@
 use laravel::model::model;
 use laravel::time::Timestamp;
 
-#[model]
+#[model(route_key = "name")]
 pub struct Device {
     pub id: i64,
     pub name: String,
