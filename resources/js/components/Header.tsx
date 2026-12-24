@@ -1,0 +1,42 @@
+import { Link } from '@inertiajs/react';
+
+interface Props {
+    user: { name: string };
+    device: string | null;
+    current: 'overview' | 'readings';
+}
+
+const PAGES = [
+    { id: 'overview', label: 'Overview', path: '/overview' },
+    { id: 'readings', label: 'Readings', path: '/' },
+];
+
+export default function Header({ user, device, current }: Props) {
+    const query = device === null ? '' : `?device=${device}`;
+
+    return (
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="flex items-baseline gap-6">
+                <span className="text-xl font-semibold">Starfall</span>
+                <nav className="flex gap-4 text-sm" aria-label="Pages">
+                    {PAGES.map((page) => (
+                        <Link
+                            key={page.id}
+                            href={page.path + query}
+                            aria-current={page.id === current ? 'page' : undefined}
+                            className="py-1 text-muted hover:text-ink aria-[current]:border-b-2 aria-[current]:border-ink aria-[current]:text-ink"
+                        >
+                            {page.label}
+                        </Link>
+                    ))}
+                </nav>
+            </div>
+            <div className="flex items-center gap-4 text-sm">
+                <span className="text-muted">{user.name}</span>
+                <Link href="/logout" method="post" as="button" className="cursor-pointer underline">
+                    Log out
+                </Link>
+            </div>
+        </header>
+    );
+}

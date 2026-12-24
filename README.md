@@ -8,7 +8,8 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
   `docs/api.md` in the firmware; this replaces its test server,
   `server/starfall_server.py`, on the same port with the same messages.
 - **People** log in at `/` to see charts and a table for four time ranges, and to
-  send a board a command. The page refreshes every 5 seconds.
+  send a board a command. `/overview` shows where the device rides, its parts and
+  their latest values. Both pages refresh every 5 seconds.
 
 ## Set up
 

@@ -3,6 +3,7 @@
 mod dashboard;
 mod device_commands;
 mod login;
+mod overview;
 mod users;
 
 use app::testing::DEVICE_KEY;

@@ -45,15 +45,11 @@ pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
     let device = select_device(&devices, selection.device.as_deref())?;
     let now_ms = laravel::now().timestamp().as_millisecond();
     let from_ms = now_ms - selection.range.length_ms();
-    let listed: Vec<_> = devices
-        .iter()
-        .map(|device| json!({ "name": device.name, "last_seen_ms": device.last_seen_at.as_millisecond() }))
-        .collect();
 
     Ok(inertia::render(
         "Dashboard",
         props! {
-            devices => listed,
+            devices => list_devices(&devices),
             device,
             range => selection.range,
             now_ms,
@@ -65,8 +61,15 @@ pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
     ))
 }
 
+pub(super) fn list_devices(devices: &[Device]) -> Vec<Value> {
+    devices
+        .iter()
+        .map(|device| json!({ "name": device.name, "last_seen_ms": device.last_seen_at.as_millisecond() }))
+        .collect()
+}
+
 /// The device asked for, or else the first. An unknown one is not found.
-fn select_device<'a>(devices: &'a [Device], wanted: Option<&str>) -> laravel::Result<Option<&'a str>> {
+pub(super) fn select_device<'a>(devices: &'a [Device], wanted: Option<&str>) -> laravel::Result<Option<&'a str>> {
     let Some(wanted) = wanted else {
         return Ok(devices.first().map(|device| device.name.as_str()));
     };
@@ -75,7 +78,7 @@ fn select_device<'a>(devices: &'a [Device], wanted: Option<&str>) -> laravel::Re
     Ok(Some(&device.name))
 }
 
-async fn latest_reading(device: Option<&str>) -> laravel::Result<Option<Value>> {
+pub(super) async fn latest_reading(device: Option<&str>) -> laravel::Result<Option<Value>> {
     let sample = Sample::query()
         .filter(Sample::device.eq(device.unwrap_or_default()))
         .order_by(Sample::utc_ms.desc())

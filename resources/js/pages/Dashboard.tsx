@@ -1,8 +1,10 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
 
+import Choices from '../components/Choices';
 import Commands from '../components/Commands';
 import type { Command } from '../components/Commands';
+import Header from '../components/Header';
 import LineChart from '../components/LineChart';
 import ReadingsTable from '../components/ReadingsTable';
 import { chartsFor } from '../lib/readings';
@@ -39,15 +41,7 @@ export default function Dashboard(props: Props) {
     return (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">
             <Head title="Readings" />
-            <header className="flex items-center justify-between gap-4">
-                <h1 className="text-xl font-semibold">Starfall</h1>
-                <div className="flex items-center gap-4 text-sm">
-                    <span className="text-muted">{user.name}</span>
-                    <Link href="/logout" method="post" as="button" className="cursor-pointer underline">
-                        Log out
-                    </Link>
-                </div>
-            </header>
+            <Header user={user} device={device} current="readings" />
 
             {device === null ? (
                 <p className="card">No board has sent anything yet. This page updates by itself when one does.</p>
@@ -96,32 +90,6 @@ export default function Dashboard(props: Props) {
                     <Commands key={device} device={device} commands={commands} />
                 </>
             )}
-        </div>
-    );
-}
-
-interface ChoicesProps {
-    label: string;
-    choices: { value: string; label: string }[];
-    chosen: string;
-    address: (value: string) => string;
-}
-
-function Choices({ label, choices, chosen, address }: ChoicesProps) {
-    return (
-        <div role="group" aria-label={label} className="flex rounded-md border border-line bg-surface p-0.5">
-            {choices.map((choice) => (
-                <Link
-                    key={choice.value}
-                    href={address(choice.value)}
-                    preserveScroll
-                    preserveState
-                    aria-current={choice.value === chosen ? 'true' : undefined}
-                    className="rounded px-3 py-1 text-muted aria-[current]:bg-ink aria-[current]:text-page"
-                >
-                    {choice.label}
-                </Link>
-            ))}
         </div>
     );
 }
