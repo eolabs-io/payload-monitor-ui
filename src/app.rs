@@ -28,7 +28,12 @@ pub fn configure() -> ApplicationBuilder {
                 .api_prefix(API_PREFIX)
                 .health("/up");
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            // Herd serves the app over HTTPS from this computer. Naming proxies in production would
+            // switch off the ones Laravel Cloud sets up by itself.
+            if !config.app.env.is_production() {
+                middleware.trust_proxies(["127.0.0.1", "::1"]);
+            }
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));
             });
