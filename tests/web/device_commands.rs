@@ -1,7 +1,7 @@
 use app::models::User;
 use laravel::testing::prelude::*;
 
-use crate::receive;
+use crate::{NOW_MS, receive};
 
 #[laravel::test]
 async fn queues_a_command_and_lists_it(app: Application) -> laravel::Result<()> {
@@ -10,19 +10,23 @@ async fn queues_a_command_and_lists_it(app: Application) -> laravel::Result<()> 
 
     app.post("/devices/SF1/commands")
         .acting_as(&user)
-        .from("/readings?device=SF1&range=day")
+        .from("/commands?device=SF1")
         .form([
             ("set_sample_interval_s", "10"),
             ("set_send_interval_s", ""),
             ("sample_now", "on"),
         ])
         .await
-        .assert_redirect_to("/readings?device=SF1&range=day");
+        .assert_redirect_to("/commands?device=SF1");
 
-    app.get("/readings")
+    app.get("/commands")
         .acting_as(&user)
         .await
         .assert_inertia()
+        .component("Commands")
+        .equals("devices", json!([{ "name": "SF1", "last_seen_ms": NOW_MS }]))
+        .equals("device", "SF1")
+        .equals("now_ms", NOW_MS)
         .has_count("commands", 1)
         .equals("commands.0.device", "SF1")
         .equals("commands.0.status", "waiting")
@@ -51,7 +55,7 @@ async fn lists_only_the_ten_latest_commands_of_the_device_shown(app: Application
             .assert_redirect();
     }
 
-    let page = app.get("/readings?device=SF1").acting_as(&user).await.assert_inertia();
+    let page = app.get("/commands?device=SF1").acting_as(&user).await.assert_inertia();
     page.has_count("commands", 10)
         .equals("commands.0.set_send_interval_s", 11);
     Ok(())
@@ -101,5 +105,25 @@ async fn only_known_devices_and_logged_in_people(app: Application) -> laravel::R
         .await
         .assert_redirect_to("/login");
     app.assert_database_empty("commands").await;
+    app.get("/commands").await.assert_redirect_to("/login");
+    app.get("/commands?device=SF9")
+        .acting_as(&user)
+        .await
+        .assert_status(404);
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_page_opens_before_any_board_has_sent(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/commands")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Commands")
+        .equals("device", json!(null))
+        .has_count("commands", 0);
     Ok(())
 }

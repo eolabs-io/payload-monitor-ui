@@ -2,11 +2,11 @@ use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use crate::models::{Command, Device, Sample};
+use super::boards::Boards;
+use crate::models::Sample;
 
-const COMMANDS_SHOWN: u64 = 10;
 /// Enough to fill the width of a chart.
 const READINGS_SHOWN: i64 = 300;
 
@@ -40,41 +40,25 @@ pub struct Selection {
 }
 
 pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
-    let devices = Device::query().order_by(Device::name.asc()).get().await?;
-    let device = select_device(&devices, selection.device.as_deref())?;
-    let now_ms = laravel::now().timestamp().as_millisecond();
+    let Boards {
+        devices,
+        device,
+        now_ms,
+    } = Boards::choose(selection.device.as_deref()).await?;
     let from_ms = now_ms - selection.range.length_ms();
 
     Ok(inertia::render(
         "Dashboard",
         props! {
-            devices => list_devices(&devices),
+            devices,
             device,
             range => selection.range,
             now_ms,
             from_ms,
-            latest => latest_reading(device).await?,
-            readings => readings_between(device, from_ms, now_ms).await?,
-            commands => latest_commands(device).await?,
+            latest => latest_reading(device.as_deref()).await?,
+            readings => readings_between(device.as_deref(), from_ms, now_ms).await?,
         },
     ))
-}
-
-pub(super) fn list_devices(devices: &[Device]) -> Vec<Value> {
-    devices
-        .iter()
-        .map(|device| json!({ "name": device.name, "last_seen_ms": device.last_seen_at.as_millisecond() }))
-        .collect()
-}
-
-/// The device asked for, or else the first. An unknown one is not found.
-pub(super) fn select_device<'a>(devices: &'a [Device], wanted: Option<&str>) -> laravel::Result<Option<&'a str>> {
-    let Some(wanted) = wanted else {
-        return Ok(devices.first().map(|device| device.name.as_str()));
-    };
-    let device = devices.iter().find(|device| device.name == wanted).or_abort(404)?;
-
-    Ok(Some(&device.name))
 }
 
 pub(super) async fn latest_reading(device: Option<&str>) -> laravel::Result<Option<Value>> {
@@ -101,15 +85,4 @@ async fn readings_between(device: Option<&str>, from_ms: i64, to_ms: i64) -> lar
     )
     .select_as::<Value>()
     .await
-}
-
-async fn latest_commands(device: Option<&str>) -> laravel::Result<Vec<Value>> {
-    let commands = Command::query()
-        .filter(Command::device.eq(device.unwrap_or_default()))
-        .order_by(Command::id.desc())
-        .limit(COMMANDS_SHOWN)
-        .get()
-        .await?;
-
-    Ok(commands.iter().map(Command::for_listing).collect())
 }

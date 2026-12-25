@@ -43,7 +43,8 @@ async fn shows_the_device_heard_from_first_in_the_alphabet(app: Application) -> 
         .equals("latest.TT-101_degC", 3.0)
         .equals("range", "hour")
         .equals("from_ms", NOW_MS - 3_600_000)
-        .has_count("readings", 1);
+        .has_count("readings", 1)
+        .missing("commands");
     Ok(())
 }
 

@@ -2,8 +2,6 @@ import { Head, usePoll } from '@inertiajs/react';
 import { useState } from 'react';
 
 import Choices from '../components/Choices';
-import Commands from '../components/Commands';
-import type { Command } from '../components/Commands';
 import Header from '../components/Header';
 import LineChart from '../components/LineChart';
 import ReadingsTable from '../components/ReadingsTable';
@@ -20,7 +18,6 @@ interface Props {
     from_ms: number;
     latest: Reading | null;
     readings: Reading[];
-    commands: Command[];
 }
 
 const POLL_MS = 5000;
@@ -32,7 +29,7 @@ const RANGES = [
 ];
 
 export default function Dashboard(props: Props) {
-    const { user, devices, device, range, now_ms, from_ms, latest, readings, commands } = props;
+    const { user, devices, device, range, now_ms, from_ms, latest, readings } = props;
     const [pointedId, setPointedId] = useState<string>();
     const pointed = readings.find((reading) => reading.id === pointedId);
     const lastSeen = devices.find((candidate) => candidate.name === device)?.last_seen_ms;
@@ -88,7 +85,6 @@ export default function Dashboard(props: Props) {
                         light: compare a band with itself over time, not with other bands.
                     </p>
                     <ReadingsTable readings={readings} />
-                    <Commands key={device} device={device} commands={commands} />
                 </>
             )}
         </div>

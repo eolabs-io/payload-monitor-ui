@@ -80,7 +80,7 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
                         <Status device={device} elapsedMs={lastSeen === undefined ? null : now_ms - lastSeen} />
                         {device !== null && (
                             <Link href={`/readings?device=${device}`} className="button text-sm sm:ml-auto">
-                                Charts and commands for {device}
+                                Charts for {device}
                             </Link>
                         )}
                     </div>

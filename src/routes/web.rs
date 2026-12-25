@@ -12,6 +12,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/", overview::show);
         route.get("/readings", dashboard::show);
+        route.get("/commands", device_commands::index);
         route.post("/devices/{device}/commands", device_commands::store);
         route.post("/logout", login::destroy);
     });
