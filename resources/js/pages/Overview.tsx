@@ -102,7 +102,7 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                 </section>
 
                 <p className="max-w-3xl pb-8 text-xs text-muted">
-                    This is a concept for Starfall, meant only to be presented to SpaceX.
+                    This is only to be presented to SpaceX as a possible concept for Starfall.
                 </p>
             </main>
         </div>
