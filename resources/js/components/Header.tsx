@@ -19,7 +19,7 @@ export default function Header({ user, device, current }: Props) {
     return (
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <div className="flex flex-wrap items-baseline gap-x-6">
-                <span className="text-xl font-semibold">Starfall</span>
+                <span className="text-xl font-semibold">Starfall Monitor</span>
                 <nav className="flex gap-4 text-sm" aria-label="Pages">
                     {PAGES.map((page) => (
                         <Link
