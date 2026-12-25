@@ -46,7 +46,7 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                             Sensors that ride inside the payload
                         </h1>
                         <p className="mt-3 max-w-xl text-muted">
-                            This device is a concept for the payload of{' '}
+                            This device is a concept for monitoring the payload of{' '}
                             <NewTabLink url="https://www.spacex.com/starfall">Starfall</NewTabLink>, SpaceX’s capsule
                             for research and manufacturing in orbit. It measures temperature, pressure, humidity,
                             motion, magnetic field, light and its main chip’s power use.
