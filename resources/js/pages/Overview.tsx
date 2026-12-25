@@ -25,7 +25,7 @@ const OFFERS = [
     { name: 'Sampling', value: 'Configurable, every 1 s by default' },
     { name: 'Storage', value: 'HTTPS API, with microSD as backup' },
     { name: 'Time', value: 'UTC, within 50 ms at each sync' },
-    { name: 'Network', value: 'Ethernet, with Wi-Fi as backup' },
+    { name: 'Network', value: 'Wired Ethernet' },
     { name: 'Health', value: 'Names each sensor that fails' },
     { name: 'If a sensor fails', value: 'The others carry on; it is retried' },
 ];
