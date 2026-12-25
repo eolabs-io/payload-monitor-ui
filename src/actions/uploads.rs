@@ -1,6 +1,6 @@
 use laravel::db::{self, values};
 
-use crate::messages::{Actions, Settings, Upload};
+use crate::messages::{Actions, Upload};
 use crate::models::{Command, CommandStatus, Device};
 
 /// The board remembers this many commands per reply.
@@ -13,7 +13,7 @@ pub async fn save(upload: &Upload) -> laravel::Result<Vec<Command>> {
         save_samples(upload).await?;
         settle_commands(&upload.device, &upload.done, CommandStatus::Done).await?;
         settle_commands(&upload.device, &upload.rejected, CommandStatus::Rejected).await?;
-        note_boot(&upload.device, &upload.boot).await?;
+        note_board(upload).await?;
 
         waiting_commands(&upload.device).await
     })
@@ -52,18 +52,19 @@ async fn settle_commands(device: &str, ids: &[String], status: CommandStatus) ->
     Ok(())
 }
 
-/// A board that lost power lost its settings, so queue them again.
-async fn note_boot(device: &str, boot: &str) -> laravel::Result<()> {
+/// Keeps the board's status. One that lost power lost its settings, so queue them again.
+async fn note_board(upload: &Upload) -> laravel::Result<()> {
+    let Upload { device, boot, .. } = upload;
     let known = Device::query().filter(Device::name.eq(device)).first().await?;
     db::table("devices")
         .upsert(
-            values! { name: device, boot: boot, last_seen_at: laravel::now() },
+            values! { name: device, boot: boot, status: &upload.status, last_seen_at: laravel::now() },
             ["name"],
-            ["boot", "last_seen_at"],
+            ["boot", "status", "last_seen_at"],
         )
         .await?;
 
-    if known.is_some_and(|known| known.boot != boot) {
+    if known.is_some_and(|known| known.boot != *boot) {
         restore_settings(device).await?;
     }
     Ok(())
@@ -76,8 +77,8 @@ async fn restore_settings(device: &str) -> laravel::Result<()> {
         .order_by(Command::id.asc())
         .get()
         .await?;
-    let wanted = latest_settings(commands.iter());
-    let waiting = latest_settings(
+    let wanted = Command::latest_settings(commands.iter());
+    let waiting = Command::latest_settings(
         commands
             .iter()
             .filter(|command| command.status == CommandStatus::Waiting),
@@ -94,12 +95,6 @@ async fn restore_settings(device: &str) -> laravel::Result<()> {
         .await?;
     }
     Ok(())
-}
-
-fn latest_settings<'a>(commands: impl Iterator<Item = &'a Command>) -> Settings {
-    commands.fold(Settings::default(), |settings, command| {
-        settings.updated_by(command.actions.settings)
-    })
 }
 
 async fn waiting_commands(device: &str) -> laravel::Result<Vec<Command>> {

@@ -3,6 +3,7 @@
 mod commands;
 mod keys;
 mod samples;
+mod status;
 
 use app::testing::{ADMIN_KEY, DEVICE_KEY};
 use laravel::testing::prelude::*;
@@ -18,8 +19,15 @@ pub fn sample(number: u32) -> Value {
     })
 }
 
+pub fn board_status() -> Value {
+    json!({
+        "state": "ok", "problems": [], "network": "wired", "uptime_s": 61, "clock_age_s": 42,
+        "waiting": 1, "lost": 0, "sample_interval_s": 1, "send_interval_s": 10,
+    })
+}
+
 pub fn upload(samples: Vec<Value>) -> Value {
-    json!({ "device": "SF1", "boot": BOOT, "samples": samples, "done": [], "rejected": [] })
+    json!({ "device": "SF1", "boot": BOOT, "status": board_status(), "samples": samples, "done": [], "rejected": [] })
 }
 
 /// A copy of `object` with some of its values changed.
@@ -53,10 +61,10 @@ pub async fn command(app: &Application, actions: Value) -> String {
 
 pub async fn list(app: &Application, address: &str) -> Vec<Value> {
     let reply: Value = app.get(address).token(ADMIN_KEY).await.assert_ok().json();
-    let name = if address.starts_with("/v1/samples") {
-        "samples"
-    } else {
-        "commands"
+    let name = match address.split('?').next() {
+        Some("/v1/samples") => "samples",
+        Some("/v1/status") => "devices",
+        _ => "commands",
     };
     reply[name].as_array().unwrap().clone()
 }

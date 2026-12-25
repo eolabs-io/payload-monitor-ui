@@ -5,7 +5,7 @@ use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::messages::Actions;
+use crate::messages::{Actions, Settings};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -38,6 +38,25 @@ impl Command {
             status: CommandStatus::Waiting
         })
         .await
+    }
+
+    /// The newest value of each setting among commands, which must be oldest first.
+    pub fn latest_settings<'a>(commands: impl Iterator<Item = &'a Self>) -> Settings {
+        commands.fold(Settings::default(), |settings, command| {
+            settings.updated_by(command.actions.settings)
+        })
+    }
+
+    /// The settings that a board has been sent but not answered for.
+    pub async fn waiting_settings(device: &str) -> laravel::Result<Settings> {
+        let waiting = Self::query()
+            .filter(Self::device.eq(device))
+            .filter(Self::status.eq(CommandStatus::Waiting))
+            .order_by(Self::id.asc())
+            .get()
+            .await?;
+
+        Ok(Self::latest_settings(waiting.iter()))
     }
 
     /// The command as a board receives it.

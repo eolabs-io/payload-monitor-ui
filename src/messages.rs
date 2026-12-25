@@ -27,6 +27,8 @@ fn require(condition: bool, reason: impl Into<String>) -> Checked<()> {
 pub struct Upload {
     pub device: String,
     pub boot: String,
+    /// The state of the whole board, kept exactly as it sent it.
+    pub status: Value,
     pub samples: Vec<Reading>,
     pub done: Vec<String>,
     pub rejected: Vec<String>,
@@ -48,6 +50,7 @@ impl Upload {
         let id_prefix = format!("{device}-{boot}-");
 
         Ok(Self {
+            status: parse_status(&message)?,
             samples: parse_samples(&message, &id_prefix)?,
             done: parse_command_ids(&message, "done")?,
             rejected: parse_command_ids(&message, "rejected")?,
@@ -81,6 +84,44 @@ fn parse_boot(message: &Map<String, Value>) -> Checked<String> {
         .filter(|boot| boot.len() == 8 && boot.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')))
         .map(str::to_owned)
         .ok_or_else(|| Refused("boot must be 8 hex digits".into()))
+}
+
+fn parse_status(message: &Map<String, Value>) -> Checked<Value> {
+    let status = message.get("status").unwrap_or(&Value::Null);
+    let fields = status
+        .as_object()
+        .ok_or_else(|| Refused("status must be an object".into()))?;
+    let send_interval_s = fields.get("send_interval_s").unwrap_or(&Value::Null);
+    require(
+        parse_interval(send_interval_s).is_some(),
+        format!("send_interval_s must be 1 to {MAX_INTERVAL_S}"),
+    )?;
+    for name in ["state", "problems", "network"] {
+        require(fields.contains_key(name), format!("status must have {name}"))?;
+    }
+    for (name, value) in fields {
+        require(
+            is_status_field(name, value),
+            format!("the value of {name} in status is not allowed"),
+        )?;
+    }
+
+    Ok(status.clone())
+}
+
+fn is_status_field(name: &str, value: &Value) -> bool {
+    match name {
+        "state" => is_one_of(value, &["ok", "degraded"]),
+        "problems" => value.as_array().is_some_and(|names| names.iter().all(Value::is_string)),
+        "network" => is_one_of(value, &["none", "wired", "wifi"]),
+        // These two are for the server to fill in...
+        "device" | "seen_utc_ms" => false,
+        _ => is_measurement(value),
+    }
+}
+
+fn is_one_of(value: &Value, allowed: &[&str]) -> bool {
+    value.as_str().is_some_and(|text| allowed.contains(&text))
 }
 
 fn parse_samples(message: &Map<String, Value>, id_prefix: &str) -> Checked<Vec<Reading>> {
@@ -190,9 +231,13 @@ pub fn parse_command(body: &[u8]) -> Checked<(String, Actions)> {
 }
 
 fn set_interval(interval_s: &mut Option<u16>, value: &Value) -> bool {
-    *interval_s = value
+    *interval_s = parse_interval(value);
+    interval_s.is_some()
+}
+
+fn parse_interval(value: &Value) -> Option<u16> {
+    value
         .as_u64()
         .and_then(|seconds| u16::try_from(seconds).ok())
-        .filter(|seconds| (1..=MAX_INTERVAL_S).contains(seconds));
-    interval_s.is_some()
+        .filter(|seconds| (1..=MAX_INTERVAL_S).contains(seconds))
 }

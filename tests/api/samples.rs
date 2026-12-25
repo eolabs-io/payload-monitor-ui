@@ -2,7 +2,7 @@ use app::testing::{ADMIN_KEY, DEVICE_KEY};
 use laravel::testing::prelude::*;
 use serde_json::Value;
 
-use crate::{BOOT, list, sample, send, upload, with};
+use crate::{BOOT, board_status, list, sample, send, upload, with};
 
 #[laravel::test]
 async fn saves_readings_as_they_were_sent(app: Application) {
@@ -86,6 +86,7 @@ async fn refuses_malformed_uploads_whole(app: Application) {
     let changed = |changes: Value| with(&good, changes).to_string();
     // No samples, whose ids would be refused as well...
     let without_samples = |changes: Value| with(&upload(vec![]), changes).to_string();
+    let status = |changes: Value| without_samples(json!({ "status": with(&board_status(), changes) }));
     let bad_bodies = [
         ("empty", String::new()),
         ("not JSON", "{".into()),
@@ -97,7 +98,7 @@ async fn refuses_malformed_uploads_whole(app: Application) {
         ("not an object", "[]".into()),
         (
             "no device",
-            json!({ "boot": BOOT, "samples": [], "done": [], "rejected": [] }).to_string(),
+            json!({ "boot": BOOT, "status": board_status(), "samples": [], "done": [], "rejected": [] }).to_string(),
         ),
         ("bad device", without_samples(json!({ "device": "SF 1" }))),
         ("empty device", without_samples(json!({ "device": "" }))),
@@ -131,15 +132,37 @@ async fn refuses_malformed_uploads_whole(app: Application) {
         ("done type", changed(json!({ "done": "cmd-1" }))),
         ("done item type", changed(json!({ "done": [1] }))),
         ("rejected type", changed(json!({ "rejected": null }))),
+        (
+            "no status",
+            json!({ "device": "SF1", "boot": BOOT, "samples": [], "done": [], "rejected": [] }).to_string(),
+        ),
+        ("status type", without_samples(json!({ "status": [] }))),
+        ("unknown state", status(json!({ "state": "offline" }))),
+        ("problems type", status(json!({ "problems": "XT-107" }))),
+        ("problem type", status(json!({ "problems": [1] }))),
+        ("unknown network", status(json!({ "network": "5G" }))),
+        ("send interval too long", status(json!({ "send_interval_s": 3601 }))),
+        ("send interval zero", status(json!({ "send_interval_s": 0 }))),
+        ("send interval missing", status(json!({ "send_interval_s": null }))),
+        ("text in status", status(json!({ "lost": "none" }))),
+        ("status names a board", status(json!({ "device": 2 }))),
+        ("status says when", status(json!({ "seen_utc_ms": 2 }))),
     ];
 
-    for (name, body) in bad_bodies {
+    let incomplete = ["state", "problems", "network", "send_interval_s"].map(|name| {
+        let mut status = board_status();
+        status.as_object_mut().unwrap().remove(name);
+        (name, without_samples(json!({ "status": status })))
+    });
+
+    for (name, body) in bad_bodies.into_iter().chain(incomplete) {
         let reply = app.post("/v1/samples").token(DEVICE_KEY).body(body).await;
         assert_eq!(reply.status(), 400, "{name}");
         let reply: Value = reply.json();
         assert!(!reply["error"].as_str().unwrap().is_empty(), "{name}");
     }
     app.assert_database_empty("samples").await;
+    app.assert_database_empty("devices").await;
 }
 
 #[laravel::test]

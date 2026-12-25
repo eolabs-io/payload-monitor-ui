@@ -19,7 +19,11 @@ pub async fn receive(app: &Application, device: &str, number: u32, age_s: i64) {
         "utc_ms": NOW_MS - age_s * 1000,
         "TT-101_degC": f64::from(number),
     });
-    let upload = json!({ "device": device, "boot": "8f3a21c4", "samples": [reading], "done": [], "rejected": [] });
+    let status = json!({
+        "state": "degraded", "problems": ["XT-107"], "network": "wired", "uptime_s": 61, "clock_age_s": null,
+        "waiting": 1, "lost": 0, "sample_interval_s": 1, "send_interval_s": 10,
+    });
+    let upload = json!({ "device": device, "boot": "8f3a21c4", "status": status, "samples": [reading], "done": [], "rejected": [] });
     app.travel_to(laravel::time::Timestamp::from_millisecond(NOW_MS).unwrap());
     app.post("/v1/samples").token(DEVICE_KEY).json(upload).await.assert_ok();
 }

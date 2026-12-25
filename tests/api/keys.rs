@@ -12,6 +12,7 @@ async fn each_key_opens_only_its_own_doors(app: Application) {
         ("GET", "/v1/samples", json!(null), ADMIN_KEY),
         ("POST", "/v1/commands", now, ADMIN_KEY),
         ("GET", "/v1/commands", json!(null), ADMIN_KEY),
+        ("GET", "/v1/status", json!(null), ADMIN_KEY),
     ];
 
     for (method, address, body, right_key) in doors {

@@ -67,6 +67,7 @@ the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 
 - Nothing is ever deleted. One board sampling every second adds about 86,000
   readings a day.
+- A board is offline once it has missed three calls, and at least 30 seconds.
 - Charts show at most about 300 readings: the last one in each equal part of the
   period, not an average. Short peaks can be missing from longer periods.
 - A reading with an unknown name gets a chart of its own, so new firmware

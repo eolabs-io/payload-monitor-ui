@@ -2,6 +2,7 @@
 
 pub mod commands;
 pub mod samples;
+pub mod status;
 
 const MAX_LIMIT: u64 = 1000;
 
