@@ -9,7 +9,7 @@ export default function Login() {
             <Form action="/login" method="post" resetOnError={['password']} className="card grid w-full max-w-sm gap-4">
                 {({ errors, processing }) => (
                     <>
-                        <h1 className="text-xl font-semibold">Starfall Monitor</h1>
+                        <h1 className="text-xl font-semibold">Payload Monitor</h1>
                         <label className="grid gap-1">
                             Email
                             <input type="email" name="email" autoComplete="username" required className="field" />
