@@ -22,7 +22,7 @@ Needs Rust 1.101 (`rust-toolchain.toml`), Node.js 22 or later and the
 libxcrun".
 
 [Herd](https://herd.laravel.com) can run the app instead of `laravel dev`, at
-`https://starfall-ui.test`. It picks its own port, so boards and the simulator must
+`https://payload-monitor-ui.test`. It picks its own port, so boards and the simulator must
 then use that address, not port 8080.
 
     npm install

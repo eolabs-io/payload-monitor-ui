@@ -19,7 +19,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         laravel({
             input: 'resources/js/app.tsx',
             refresh: ['resources/views/**'],
-            detectTls: 'starfall-ui.test',
+            detectTls: 'payload-monitor-ui.test',
         }),
         inertia(),
         react(),
@@ -27,7 +27,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     ]),
     ssr: isSsrBuild ? { noExternal: true } : undefined,
     server: {
-        host: 'starfall-ui.test',
+        host: 'payload-monitor-ui.test',
         watch: { ignored: ['**/storage/**', '**/target/**'] },
     },
 }));
