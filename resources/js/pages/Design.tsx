@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 
 import Header from '../components/Header';
+import NewTabLink from '../components/NewTabLink';
 import Wiring from '../components/Wiring';
 import { FIRST_LETTERS, INSTRUMENTS, SECOND_LETTERS, chipRows } from '../lib/design';
 
@@ -126,13 +127,15 @@ export default function Design({ user, device }: Props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {chipRows().map(({ assembly, board, chip, address, tags }) => (
+                                {chipRows().map(({ assembly, board, url, chip, address, tags }) => (
                                     <tr key={address} className="border-t border-line">
                                         <td className="py-2 pr-6 tabular-nums">{address}</td>
                                         <td className="py-2 pr-6">{chip}</td>
                                         <td className="py-2 pr-6">{tags.join(', ')}</td>
                                         <td className="py-2 pr-6">{assembly}</td>
-                                        <td className="py-2 pr-6">{board}</td>
+                                        <td className="py-2 pr-6">
+                                            <NewTabLink url={url}>{board}</NewTabLink>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>

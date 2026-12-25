@@ -5,6 +5,7 @@ import BoardStatus from '../components/BoardStatus';
 import Capsule from '../components/Capsule';
 import Choices from '../components/Choices';
 import Header from '../components/Header';
+import NewTabLink from '../components/NewTabLink';
 import { assembliesFor } from '../lib/device';
 import type { Status } from '../lib/device';
 import type { Reading } from '../lib/readings';
@@ -46,9 +47,9 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                         </h1>
                         <p className="mt-3 max-w-xl text-muted">
                             This device goes in the payload of{' '}
-                            <Source url="https://www.spacex.com/starfall">Starfall</Source>, SpaceX’s capsule for
-                            research and manufacturing in orbit. It measures the air, motion, magnetic field and light
-                            around it, and the power its main chip uses.
+                            <NewTabLink url="https://www.spacex.com/starfall">Starfall</NewTabLink>, SpaceX’s capsule
+                            for research and manufacturing in orbit. It measures the air, motion, magnetic field and
+                            light around it, and the power its main chip uses.
                         </p>
                         <h2 className="mt-8 font-semibold">What the capsule gives a payload</h2>
                         <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
@@ -101,11 +102,11 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                 </section>
 
                 <p className="max-w-3xl pb-8 text-xs text-muted">
-                    Capsule facts are from <Source url="https://www.spacex.com/starfall">SpaceX</Source>, read in
-                    December 2026, except the volume, which is from{' '}
-                    <Source url="https://gizmodo.com/how-to-watch-spacex-launch-its-secretive-starfall-capsule-2000775319">
+                    Capsule facts are from <NewTabLink url="https://www.spacex.com/starfall">SpaceX</NewTabLink>, read
+                    in December 2026, except the volume, which is from{' '}
+                    <NewTabLink url="https://gizmodo.com/how-to-watch-spacex-launch-its-secretive-starfall-capsule-2000775319">
                         Gizmodo
-                    </Source>
+                    </NewTabLink>
                     . SpaceX offers vacuum and radiation to payloads that want them, but neither source says whether the
                     payload volume itself is kept warm or under pressure.
                 </p>
@@ -127,13 +128,5 @@ function LastHeard({ device, elapsedMs, live }: { device: string | null; elapsed
             />
             {live ? 'Live' : 'Not live'} · {device} last heard from {ago(elapsedMs)}
         </p>
-    );
-}
-
-function Source({ url, children }: { url: string; children: string }) {
-    return (
-        <a href={url} className="underline" target="_blank" rel="noreferrer">
-            {children}
-        </a>
     );
 }

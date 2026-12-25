@@ -47,7 +47,7 @@ export const SECOND_LETTERS = [
 
 /** Every chip on the I2C bus, with the assembly it is on. */
 export function chipRows() {
-    return ASSEMBLIES.flatMap(({ id, board, chips }) =>
-        chips.map(({ name, address, tags }) => ({ assembly: id, board, chip: name, address, tags })),
+    return ASSEMBLIES.flatMap(({ id, board, url, chips }) =>
+        chips.map(({ name, address, tags }) => ({ assembly: id, board, url, chip: name, address, tags })),
     );
 }

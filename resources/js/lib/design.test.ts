@@ -39,6 +39,7 @@ describe('chipRows', () => {
         expect(rows[3]).toEqual({
             assembly: 'A3',
             board: 'SparkFun SEN-19895',
+            url: 'https://www.sparkfun.com/products/19895',
             chip: 'MMC5983MA',
             address: '0x30',
             tags: ['XT-107'],

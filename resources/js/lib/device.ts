@@ -28,6 +28,8 @@ export interface Assembly {
     note?: string;
     /** The board to buy, by maker and number. */
     board: string;
+    /** The maker's page for that board. */
+    url: string;
     chips: Chip[];
     measurements: Measurement[];
 }
@@ -38,6 +40,7 @@ const ASSEMBLIES = [
         title: 'Main board',
         part: 'NXP FRDM-RW612',
         board: 'NXP FRDM-RW612',
+        url: 'https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-RW612',
         chips: [{ name: 'P3T1755', address: '0x48', tags: ['TT-101'] }],
     },
     {
@@ -45,6 +48,7 @@ const ASSEMBLIES = [
         title: 'Air',
         part: 'BME280 on SparkFun SEN-15440',
         board: 'SparkFun SEN-15440',
+        url: 'https://www.sparkfun.com/products/15440',
         chips: [{ name: 'BME280', address: '0x77', tags: ['TT-102', 'PT-103', 'MT-104'] }],
     },
     {
@@ -52,6 +56,7 @@ const ASSEMBLIES = [
         title: 'Motion and magnetic field',
         part: 'ISM330DHCX and MMC5983MA on SparkFun SEN-19895',
         board: 'SparkFun SEN-19895',
+        url: 'https://www.sparkfun.com/products/19895',
         chips: [
             { name: 'ISM330DHCX', address: '0x6B', tags: ['VT-105', 'ST-106'] },
             { name: 'MMC5983MA', address: '0x30', tags: ['XT-107'] },
@@ -63,6 +68,7 @@ const ASSEMBLIES = [
         part: 'Qwiic OpenLog, SparkFun DEV-15164',
         note: 'Saves every reading to a microSD card on the device. It measures nothing itself, so it has no live value.',
         board: 'SparkFun DEV-15164',
+        url: 'https://www.sparkfun.com/products/15164',
         chips: [{ name: 'Qwiic OpenLog', address: '0x2A', tags: ['UR-108'] }],
     },
     {
@@ -71,6 +77,7 @@ const ASSEMBLIES = [
         part: 'TCS3448 on Adafruit 6525',
         note: 'Counts are not a unit of light. Compare a band with itself over time, not with other bands.',
         board: 'Adafruit 6525',
+        url: 'https://www.adafruit.com/product/6525',
         chips: [{ name: 'TCS3448', address: '0x59', tags: ['AT-109'] }],
     },
     {
@@ -79,6 +86,7 @@ const ASSEMBLIES = [
         part: 'INA228 on Adafruit 5832',
         note: 'Covers the RW612 chip and its radio, not the rest of the board. Current and power are averages since the reading before.',
         board: 'Adafruit 5832',
+        url: 'https://www.adafruit.com/product/5832',
         chips: [{ name: 'INA228', address: '0x40', tags: ['ET-110', 'IT-111', 'JT-112'] }],
     },
 ];
@@ -108,6 +116,7 @@ export function assembliesFor(latest: Reading | null): Assembly[] {
                   title: 'Other readings',
                   part: 'Not described here yet',
                   board: '',
+                  url: '',
                   chips: [],
                   measurements: added,
               },
