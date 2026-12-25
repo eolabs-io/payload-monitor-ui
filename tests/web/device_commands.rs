@@ -105,7 +105,6 @@ async fn only_known_devices_and_logged_in_people(app: Application) -> laravel::R
         .await
         .assert_redirect_to("/login");
     app.assert_database_empty("commands").await;
-    app.get("/commands").await.assert_redirect_to("/login");
     app.get("/commands?device=SF9")
         .acting_as(&user)
         .await

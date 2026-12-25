@@ -1,4 +1,4 @@
-import { Form, usePage } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 
 export interface Command {
     id: string;
@@ -21,7 +21,14 @@ function describe(command: Command): string {
         .join(', ');
 }
 
-export default function Commands({ device, commands }: { device: string; commands: Command[] }) {
+interface Props {
+    device: string;
+    commands: Command[];
+    /** The server refuses commands from anyone who is not logged in. */
+    canSend: boolean;
+}
+
+export default function Commands({ device, commands, canSend }: Props) {
     const { toast } = usePage().flash;
 
     return (
@@ -47,9 +54,23 @@ export default function Commands({ device, commands }: { device: string; command
                             Take one extra sample now
                         </label>
                         <ErrorText text={errors.sample_now} />
-                        <button className="button justify-self-start" disabled={processing}>
-                            Send command
-                        </button>
+                        <div>
+                            <button
+                                className="button disabled:cursor-not-allowed"
+                                disabled={processing || !canSend}
+                                aria-describedby={canSend ? undefined : 'why-not'}
+                            >
+                                Send command
+                            </button>
+                            {!canSend && (
+                                <p id="why-not" className="mt-2 text-sm text-muted">
+                                    Authentication required.{' '}
+                                    <Link href="/login" className="text-ink underline">
+                                        Log in
+                                    </Link>
+                                </p>
+                            )}
+                        </div>
                         {typeof toast === 'string' && <p role="status">{toast}</p>}
                     </>
                 )}

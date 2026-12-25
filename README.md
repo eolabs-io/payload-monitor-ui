@@ -7,7 +7,8 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
 - **Boards** send readings to `/v1/samples` and collect commands. The contract is
   `docs/api.md` in the firmware; this replaces its test server,
   `server/starfall_server.py`, on the same port with the same messages.
-- **People** log in and first see the overview at `/`: where the device rides, its
+- **People** need no account to look; only sending a command needs a login. They
+  first see the overview at `/`: where the device rides, its
   parts and their latest values. `/readings` has charts and a table for four time
   ranges. `/commands` sends a board commands and lists the latest ones. These three
   refresh every 5 seconds. `/design` explains how the device is made, starting from
@@ -51,7 +52,8 @@ made-up readings as device `SF1` until you press Ctrl+C.
 
 ## A real board
 
-The server answers only this computer until `SERVER_HOST=0.0.0.0` is set. It speaks
+The server answers only this computer until `SERVER_HOST=0.0.0.0` is set. From then
+on, anyone who can reach it can see every reading and command. It speaks
 plain HTTP: before it goes on the internet, put HTTPS in front of it, or anyone on
 the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 

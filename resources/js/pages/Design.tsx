@@ -6,7 +6,7 @@ import Wiring from '../components/Wiring';
 import { FIRST_LETTERS, INSTRUMENTS, SECOND_LETTERS, chipRows } from '../lib/design';
 
 interface Props {
-    user: { name: string };
+    user: { name: string } | null;
     device: string | null;
 }
 

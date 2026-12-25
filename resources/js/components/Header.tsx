@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 
 interface Props {
-    user: { name: string };
+    user: { name: string } | null;
     device: string | null;
     current: 'overview' | 'readings' | 'commands' | 'design';
 }
@@ -34,10 +34,18 @@ export default function Header({ user, device, current }: Props) {
                 </nav>
             </div>
             <div className="flex items-center gap-4 text-sm">
-                <span className="text-muted">{user.name}</span>
-                <Link href="/logout" method="post" as="button" className="cursor-pointer underline">
-                    Log out
-                </Link>
+                {user ? (
+                    <>
+                        <span className="text-muted">{user.name}</span>
+                        <Link href="/logout" method="post" as="button" className="cursor-pointer underline">
+                            Log out
+                        </Link>
+                    </>
+                ) : (
+                    <Link href="/login" className="underline">
+                        Log in
+                    </Link>
+                )}
             </div>
         </header>
     );

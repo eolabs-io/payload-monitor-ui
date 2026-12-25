@@ -4,11 +4,6 @@ use laravel::testing::prelude::*;
 use crate::{NOW_MS, receive};
 
 #[laravel::test]
-async fn guests_cannot_see_the_overview(app: Application) {
-    app.get("/").await.assert_redirect_to("/login");
-}
-
-#[laravel::test]
 async fn an_overview_without_boards_still_opens(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 

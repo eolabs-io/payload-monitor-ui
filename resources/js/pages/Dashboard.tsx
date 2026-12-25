@@ -10,7 +10,7 @@ import type { Reading } from '../lib/readings';
 import { ago } from '../lib/time';
 
 interface Props {
-    user: { name: string };
+    user: { name: string } | null;
     devices: { name: string; last_seen_ms: number }[];
     device: string | null;
     range: string;

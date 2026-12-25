@@ -60,7 +60,7 @@ async fn guessing_is_slowed_down(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn redirects_stay_on_https_behind_a_proxy_on_this_computer(app: Application) {
-    let request = |ip: [u8; 4]| app.get("/").with_ip(ip).header("x-forwarded-proto", "https");
+    let request = |ip: [u8; 4]| app.post("/logout").with_ip(ip).header("x-forwarded-proto", "https");
 
     let trusted = request([127, 0, 0, 1]).await;
     assert!(trusted.header("location").unwrap().starts_with("https://"));

@@ -5,11 +5,6 @@ use serde_json::Value;
 use crate::{NOW_MS, receive};
 
 #[laravel::test]
-async fn guests_are_sent_to_the_login_page(app: Application) {
-    app.get("/readings").await.assert_redirect_to("/login");
-}
-
-#[laravel::test]
 async fn an_empty_dashboard_says_so(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 

@@ -20,7 +20,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         Some("Error")
     }
 
-    /// So that the back button cannot show readings after logging out.
+    /// So that the back button cannot show a page as someone who has logged out.
     fn configure(&self, config: inertia::Config) -> inertia::Config {
         config.encrypt_history(true)
     }

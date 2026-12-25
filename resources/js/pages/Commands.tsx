@@ -7,7 +7,7 @@ import Header from '../components/Header';
 import { ago } from '../lib/time';
 
 interface Props {
-    user: { name: string };
+    user: { name: string } | null;
     devices: { name: string; last_seen_ms: number }[];
     device: string | null;
     now_ms: number;
@@ -43,7 +43,7 @@ export default function Commands({ user, devices, device, now_ms, commands }: Pr
                             {lastSeen !== undefined && ` · last heard from ${ago(now_ms - lastSeen)}`}
                         </p>
                     </div>
-                    <CommandPanel key={device} device={device} commands={commands} />
+                    <CommandPanel key={device} device={device} commands={commands} canSend={user !== null} />
                 </main>
             )}
         </div>

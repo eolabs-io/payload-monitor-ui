@@ -9,11 +9,12 @@ pub fn routes(route: &mut Router) {
         route.post("/login", login::store);
     });
 
+    route.get("/", overview::show);
+    route.get("/readings", dashboard::show);
+    route.get("/design", design::show);
+    route.get("/commands", device_commands::index);
+
     route.middleware(Authenticate).group(|route| {
-        route.get("/", overview::show);
-        route.get("/readings", dashboard::show);
-        route.get("/design", design::show);
-        route.get("/commands", device_commands::index);
         route.post("/devices/{device}/commands", device_commands::store);
         route.post("/logout", login::destroy);
     });
