@@ -4,12 +4,16 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 app="${STARFALL_FIRMWARE:-$here/../nxp/starfall}"
-. "$app/sdk.sh"
+. "$app/scripts/sdk.sh"
+. "$app/scripts/mac.sh"
 cjson="$MCUXSDK/middleware/cjson"
-board="$here/target/simulated_board"
-mkdir -p "$here/target"
-cc -std=c99 -w -DCJSON_NESTING_LIMIT=8 -I"$app/src" -I"$cjson" "$app"/src/*.c "$app/tests/fake_platform.c" \
-    "$cjson/cJSON.c" "$app/server/simulated_board.c" -o "$board"
+build="$here/target/simulator"
+board="$build/simulated_board"
+mkdir -p "$build"
+cc -std=c99 -w -DCJSON_NESTING_LIMIT=8 -c "$cjson/cJSON.c" -o "$build/cJSON.o"
+# $cxx is a command with its options, so it must be split.
+find "$app/app/core" -name '*.cpp' -exec $cxx -I"$app/app" -I"$cjson" "$app/server/simulated_board.cpp" \
+    "$build/cJSON.o" -o "$board" {} +
 
 # Herd picks the port, so ask which one the app is listening on.
 port=$(lsof -nP -a -c starfall-ui -iTCP -sTCP:LISTEN 2>/dev/null | sed -nE 's/.*:([0-9]+) \(LISTEN\)$/\1/p' | head -1)
