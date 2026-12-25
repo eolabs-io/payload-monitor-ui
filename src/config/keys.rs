@@ -9,9 +9,9 @@ const MIN_KEY_LENGTH: usize = 16;
 /// commands.
 #[derive(Clone, Section)]
 pub struct Keys {
-    #[env("STARFALL_DEVICE_KEY", required)]
+    #[env("PAYLOAD_MONITOR_DEVICE_KEY", required)]
     pub device: ApiKey,
-    #[env("STARFALL_ADMIN_KEY", required)]
+    #[env("PAYLOAD_MONITOR_ADMIN_KEY", required)]
     pub admin: ApiKey,
 }
 

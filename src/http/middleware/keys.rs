@@ -2,7 +2,7 @@ use laravel::config::Section;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
-use crate::config::starfall::Keys;
+use crate::config::keys::Keys;
 
 /// Which of the two keys a route opens for.
 #[derive(Clone, Copy)]

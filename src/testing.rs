@@ -26,8 +26,8 @@ pub fn configure() -> ApplicationBuilder {
             ("SEARCH_ENGINE", "database"),
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
-            ("STARFALL_ADMIN_KEY", ADMIN_KEY),
-            ("STARFALL_DEVICE_KEY", DEVICE_KEY),
+            ("PAYLOAD_MONITOR_ADMIN_KEY", ADMIN_KEY),
+            ("PAYLOAD_MONITOR_DEVICE_KEY", DEVICE_KEY),
             ("WORKFLOW_STORE", "memory"),
         ])
         .refresh_database()

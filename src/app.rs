@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::{Application, errors, inertia, model};
 use serde_json::json;
 
-use crate::config::starfall::Keys;
+use crate::config::keys::Keys;
 use crate::http::middleware::HandleInertiaRequests;
 use crate::models::User;
 use crate::routes;

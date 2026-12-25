@@ -1,4 +1,4 @@
-use app::config::starfall::ApiKey;
+use app::config::keys::ApiKey;
 use app::testing::{ADMIN_KEY, DEVICE_KEY};
 use laravel::testing::prelude::*;
 
@@ -62,6 +62,6 @@ fn a_key_has_at_least_16_characters() {
 #[should_panic(expected = "must be different")]
 fn the_two_keys_must_differ() {
     app::testing::configure()
-        .with_env("STARFALL_DEVICE_KEY", ADMIN_KEY)
+        .with_env("PAYLOAD_MONITOR_DEVICE_KEY", ADMIN_KEY)
         .create();
 }
