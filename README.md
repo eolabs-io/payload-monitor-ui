@@ -41,10 +41,12 @@ The server refuses to start without them.
 
 ## Try it without a board
 
-The firmware's pretend board reads its keys from its own `server/keys.env`. Give
-both the same keys, then:
+With the app running, in Herd or by `laravel dev`:
 
-    ../nxp/starfall/server/run_simulator.sh
+    ./simulate.sh
+
+It builds the pretend board from the firmware in `../nxp/starfall`, then sends
+made-up readings as device `SF1` until you press Ctrl+C.
 
 ## A real board
 
