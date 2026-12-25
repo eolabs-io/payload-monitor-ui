@@ -9,6 +9,8 @@ interface Props {
     device: string | null;
 }
 
+/** Stands in until there is a photo of the complete system. NXP refuses scripted downloads, so it is not kept here. */
+const PICTURE = 'https://www.nxp.com/assets/images/en/dev-board-image/FRDM-RW612-FRONT.jpg?imwidth=600';
 const EXAMPLE = [
     { part: 'V', meaning: 'What it measures: motion' },
     { part: 'T', meaning: 'What it does: transmits' },
@@ -30,6 +32,24 @@ export default function Design({ user, device }: Props) {
                         tag that is the same in the code, the log, the drawings and on these pages.
                     </p>
                 </div>
+
+                <section>
+                    <h2 className="text-xl font-semibold">The complete system</h2>
+                    <figure className="mt-4 max-w-2xl">
+                        <img
+                            src={PICTURE}
+                            alt="The front of the main board, an NXP FRDM-RW612, by itself."
+                            width={640}
+                            height={360}
+                            referrerPolicy="no-referrer"
+                            className="h-auto w-full rounded-lg border border-line bg-white"
+                        />
+                        <figcaption className="mt-2 text-xs text-muted">
+                            Placeholder: NXP’s stock photo of the main board, <code>A1</code>. A picture of the complete
+                            system goes here once it is built.
+                        </figcaption>
+                    </figure>
+                </section>
 
                 <section>
                     <h2 className="text-xl font-semibold">Instruments</h2>
