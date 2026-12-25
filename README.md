@@ -9,8 +9,9 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
   `server/starfall_server.py`, on the same port with the same messages.
 - **People** log in and first see the overview at `/`: where the device rides, its
   parts and their latest values. `/readings` has charts and a table for four time
-  ranges. `/commands` sends a board commands and lists the latest ones. All three
-  refresh every 5 seconds.
+  ranges. `/commands` sends a board commands and lists the latest ones. These three
+  refresh every 5 seconds. `/design` explains how the device is made, starting from
+  the firmware's `TAGS.md` and `docs/legend.svg`; update it when they change.
 
 ## Set up
 

@@ -12,6 +12,13 @@ export interface Measurement {
     decimals: number;
 }
 
+/** A chip on the I2C bus and the instruments it provides. */
+export interface Chip {
+    name: string;
+    address: string;
+    tags: string[];
+}
+
 export interface Assembly {
     /** The wiring designator in the firmware's TAGS.md. */
     id: string;
@@ -19,42 +26,66 @@ export interface Assembly {
     part: string;
     /** What a person needs to know to read its values. */
     note?: string;
-    /** The instruments on it. */
-    tags: string[];
+    /** The board to buy, by maker and number. */
+    board: string;
+    chips: Chip[];
     measurements: Measurement[];
 }
 
 const ASSEMBLIES = [
-    { id: 'A1', title: 'Main board', part: 'NXP FRDM-RW612', tags: ['TT-101'] },
-    { id: 'A2', title: 'Air', part: 'BME280 on SparkFun SEN-15440', tags: ['TT-102', 'PT-103', 'MT-104'] },
+    {
+        id: 'A1',
+        title: 'Main board',
+        part: 'NXP FRDM-RW612',
+        board: 'NXP FRDM-RW612',
+        chips: [{ name: 'P3T1755', address: '0x48', tags: ['TT-101'] }],
+    },
+    {
+        id: 'A2',
+        title: 'Air',
+        part: 'BME280 on SparkFun SEN-15440',
+        board: 'SparkFun SEN-15440',
+        chips: [{ name: 'BME280', address: '0x77', tags: ['TT-102', 'PT-103', 'MT-104'] }],
+    },
     {
         id: 'A3',
         title: 'Motion and magnetic field',
         part: 'ISM330DHCX and MMC5983MA on SparkFun SEN-19895',
-        tags: ['VT-105', 'ST-106', 'XT-107'],
+        board: 'SparkFun SEN-19895',
+        chips: [
+            { name: 'ISM330DHCX', address: '0x6B', tags: ['VT-105', 'ST-106'] },
+            { name: 'MMC5983MA', address: '0x30', tags: ['XT-107'] },
+        ],
     },
     {
         id: 'A4',
         title: 'Recorder',
         part: 'Qwiic OpenLog, SparkFun DEV-15164',
         note: 'Saves every reading to a microSD card on the device. It measures nothing itself, so it has no live value.',
-        tags: ['UR-108'],
+        board: 'SparkFun DEV-15164',
+        chips: [{ name: 'Qwiic OpenLog', address: '0x2A', tags: ['UR-108'] }],
     },
     {
         id: 'A5',
         title: 'Light',
         part: 'TCS3448 on Adafruit 6525',
         note: 'Counts are not a unit of light. Compare a band with itself over time, not with other bands.',
-        tags: ['AT-109'],
+        board: 'Adafruit 6525',
+        chips: [{ name: 'TCS3448', address: '0x59', tags: ['AT-109'] }],
     },
     {
         id: 'A6',
         title: 'Chip power',
         part: 'INA228 on Adafruit 5832',
         note: 'Covers the RW612 chip and its radio, not the rest of the board. Current and power are averages since the reading before.',
-        tags: ['ET-110', 'IT-111', 'JT-112'],
+        board: 'Adafruit 5832',
+        chips: [{ name: 'INA228', address: '0x40', tags: ['ET-110', 'IT-111', 'JT-112'] }],
     },
 ];
+
+export function tagsOf({ chips }: Pick<Assembly, 'chips'>): string[] {
+    return chips.flatMap(({ tags }) => tags);
+}
 
 /** The parts of the device with what each measures, then any readings that newer firmware added. */
 export function assembliesFor(latest: Reading | null): Assembly[] {
@@ -63,7 +94,7 @@ export function assembliesFor(latest: Reading | null): Assembly[] {
     );
     const assemblies = ASSEMBLIES.map((assembly) => ({
         ...assembly,
-        measurements: measurements.filter(({ tag }) => assembly.tags.some((known) => tag.startsWith(known))),
+        measurements: measurements.filter(({ tag }) => tagsOf(assembly).some((known) => tag.startsWith(known))),
     }));
     const placed = new Set(assemblies.flatMap((assembly) => assembly.measurements));
     const added = measurements.filter((measurement) => !placed.has(measurement));
@@ -72,7 +103,14 @@ export function assembliesFor(latest: Reading | null): Assembly[] {
         ? assemblies
         : [
               ...assemblies,
-              { id: 'New', title: 'Other readings', part: 'Not described here yet', tags: [], measurements: added },
+              {
+                  id: 'New',
+                  title: 'Other readings',
+                  part: 'Not described here yet',
+                  board: '',
+                  chips: [],
+                  measurements: added,
+              },
           ];
 }
 
@@ -97,7 +135,7 @@ export function problemName(problem: string): string {
     if (problem === 'clock') {
         return 'clock not synced in the last hour';
     }
-    const assembly = assembliesFor(null).find(({ tags }) => tags.includes(problem));
+    const assembly = assembliesFor(null).find((candidate) => tagsOf(candidate).includes(problem));
     const measurement = assembly?.measurements.find(({ tag }) => tag.startsWith(problem));
     const title = measurement?.title ?? assembly?.title;
 

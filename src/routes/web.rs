@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{dashboard, device_commands, login, overview};
+use crate::http::handlers::{dashboard, design, device_commands, login, overview};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -12,6 +12,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/", overview::show);
         route.get("/readings", dashboard::show);
+        route.get("/design", design::show);
         route.get("/commands", device_commands::index);
         route.post("/devices/{device}/commands", device_commands::store);
         route.post("/logout", login::destroy);

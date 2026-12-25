@@ -1,6 +1,7 @@
 //! What a person can do in the browser.
 
 mod dashboard;
+mod design;
 mod device_commands;
 mod login;
 mod overview;
