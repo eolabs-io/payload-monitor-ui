@@ -48,9 +48,8 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                         <p className="mt-3 max-w-xl text-muted">
                             This device goes in the payload of{' '}
                             <NewTabLink url="https://www.spacex.com/starfall">Starfall</NewTabLink>, SpaceX’s capsule
-                            for research and manufacturing in orbit. It measures the temperature, pressure and humidity
-                            of the air around it, along with motion, magnetic field, light, and the power its main chip
-                            uses.
+                            for research and manufacturing in orbit. It measures temperature, pressure, humidity,
+                            motion, magnetic field, light and its main chip’s power use.
                         </p>
                         <h2 className="mt-8 font-semibold">What the capsule gives a payload</h2>
                         <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
