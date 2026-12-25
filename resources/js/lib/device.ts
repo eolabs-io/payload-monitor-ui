@@ -45,7 +45,7 @@ const ASSEMBLIES = [
     },
     {
         id: 'A2',
-        title: 'Air',
+        title: 'Environment',
         part: 'BME280 on SparkFun SEN-15440',
         board: 'SparkFun SEN-15440',
         url: 'https://www.sparkfun.com/products/15440',
