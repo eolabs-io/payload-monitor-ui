@@ -27,7 +27,7 @@ const OFFERS = [
     { name: 'Time', value: 'UTC, within 50 ms at each sync' },
     { name: 'Network', value: 'Wired Ethernet' },
     { name: 'Health', value: 'Names each sensor that fails' },
-    { name: 'If a sensor fails', value: 'The others carry on; it is retried' },
+    { name: 'Expandable', value: 'Add sensors on the shared I2C bus' },
 ];
 
 export default function Overview({ user, devices, device, now_ms, status, latest }: Props) {
