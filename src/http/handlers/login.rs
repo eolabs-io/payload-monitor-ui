@@ -4,7 +4,7 @@ use laravel::inertia::{self, Inertia, Page, props};
 use laravel::prelude::*;
 use laravel::rate_limit::Limit;
 
-use super::dashboard;
+use super::overview;
 use crate::models::User;
 
 #[laravel::input]
@@ -30,7 +30,7 @@ pub async fn store(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Redi
         .throttle(Limit::per_minute(5))
         .await?;
 
-    Ok(Redirect::intended(dashboard::show, ()))
+    Ok(Redirect::intended(overview::show, ()))
 }
 
 pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {

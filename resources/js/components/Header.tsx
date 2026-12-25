@@ -7,8 +7,8 @@ interface Props {
 }
 
 const PAGES = [
-    { id: 'overview', label: 'Overview', path: '/overview' },
-    { id: 'readings', label: 'Readings', path: '/' },
+    { id: 'overview', label: 'Overview', path: '/' },
+    { id: 'readings', label: 'Readings', path: '/readings' },
 ];
 
 export default function Header({ user, device, current }: Props) {

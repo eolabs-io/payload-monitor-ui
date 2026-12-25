@@ -1,70 +1,94 @@
-/** Drawn to scale at 180 units a metre, except for the device, which is enlarged. */
-const DEVICE = ['A1', 'A2', 'A3', 'A4'];
+type Point = [x: number, y: number, z: number];
+
+const CENTRE = 195;
+const UNITS_PER_M = 120;
+const TURN = (25 * Math.PI) / 180;
+/** How far the view looks down on the capsule: a flat circle appears this much squashed. */
+const TILT = 0.3;
+
+const CORNERS = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+];
+
+/** Metres to drawing units, for something whose own origin is at height `level` of the drawing. */
+function project([x, y, z]: Point, level: number): string {
+    const across = x * Math.cos(TURN) - y * Math.sin(TURN);
+    const towards = x * Math.sin(TURN) + y * Math.cos(TURN);
+    const drop = towards * TILT - z * Math.sqrt(1 - TILT ** 2);
+
+    return `${(CENTRE + across * UNITS_PER_M).toFixed(1)} ${(level + drop * UNITS_PER_M).toFixed(1)}`;
+}
+
+/** A level rectangle around a point. */
+function slab([x, y, z]: Point, width: number, depth: number, level: number): string {
+    const corners = CORNERS.map(([i, j]) => project([x + (i * width) / 2, y + (j * depth) / 2, z], level));
+
+    return `M${corners.join('L')}Z`;
+}
+
+const VOLUME = { width: 2.5, depth: 1.5, height: 0.5, level: 236 };
+const EDGES = CORNERS.map(([i, j]) => {
+    const [x, y] = [(i * VOLUME.width) / 2, (j * VOLUME.depth) / 2];
+
+    return `M${project([x, y, 0], VOLUME.level)}L${project([x, y, VOLUME.height], VOLUME.level)}`;
+});
+const DEVICE = ['A1', 'A2', 'A3', 'A4'].map((id, index) => ({ id, x: -0.84 + index * 0.56 }));
 
 export default function Capsule() {
     return (
-        <div className="overflow-x-auto">
-            <svg
-                viewBox="0 0 700 226"
-                className="block w-full min-w-[34rem] text-[13px]"
-                role="img"
-                aria-label="Side view of the capsule, 3.1 metres wide and 0.75 metres high. The device sits in the payload space, between the top plate and the heat shield."
-            >
-                <path
-                    d="M41 66H599V100Q590 175 480 175H160Q50 175 41 100Z"
-                    fill="var(--grid)"
-                    stroke="var(--axis)"
-                    strokeWidth={1.5}
-                />
-                <path d="M61 40H579Q599 40 599 60V66H41V60Q41 40 61 40Z" fill="var(--axis)" />
-                <rect
-                    x={95}
-                    y={64}
-                    width={450}
-                    height={90}
-                    rx={4}
-                    fill="var(--surface)"
-                    stroke="var(--muted)"
-                    strokeDasharray="4 4"
-                />
-                <text x={320} y={58} textAnchor="middle" fill="var(--ink)">
+        <svg
+            viewBox="0 0 500 420"
+            className="block w-full text-[14px]"
+            role="img"
+            aria-label="The capsule opened up. A thin round top plate is above, a wide bowl-shaped heat shield below, and the box-shaped payload volume between them. The device's four parts sit in that box."
+        >
+            <g stroke="var(--muted)" strokeWidth={1.2} strokeLinejoin="round">
+                <path d="M15 290L8 346C8 385 100 408 195 408S382 385 382 346L375 290Z" fill="var(--grid)" />
+                <ellipse cx={CENTRE} cy={290} rx={180} ry={54} fill="var(--surface)" />
+
+                <path d="M15 60V72A180 54 0 0 0 375 72V60Z" fill="var(--axis)" />
+                <ellipse cx={CENTRE} cy={60} rx={180} ry={54} fill="var(--grid)" />
+            </g>
+
+            <g fill="none" stroke="var(--ink)" strokeOpacity={0.6} strokeDasharray="3 4">
+                <path d={slab([0, 0, 0], VOLUME.width, VOLUME.depth, VOLUME.level)} />
+                <path d={slab([0, 0, VOLUME.height], VOLUME.width, VOLUME.depth, VOLUME.level)} />
+                <path d={EDGES.join('')} />
+            </g>
+
+            <g stroke="var(--series-1)" strokeWidth={2} strokeLinejoin="round">
+                <path d={`M${project([-0.84, 0, 0], VOLUME.level)}L${project([0.84, 0, 0], VOLUME.level)}`} />
+                {DEVICE.map(({ id, x }) => (
+                    <path key={id} d={slab([x, 0, 0], 0.44, 0.62, VOLUME.level)} fill="var(--surface)" />
+                ))}
+            </g>
+            {DEVICE.map(({ id, x }) => {
+                const [left, top] = project([x, 0, 0], VOLUME.level).split(' ').map(Number);
+
+                return (
+                    <text key={id} x={left} y={top + 5} textAnchor="middle" fill="var(--ink)" fontWeight={600}>
+                        {id}
+                    </text>
+                );
+            })}
+
+            <g fill="var(--muted)">
+                <text x={392} y={70}>
                     Top plate
                 </text>
-                <text x={320} y={169} textAnchor="middle" fill="var(--ink)">
+                <text x={392} y={206}>
+                    <tspan>Payload</tspan>
+                    <tspan x={392} dy={18}>
+                        volume
+                    </tspan>
+                </text>
+                <text x={392} y={326}>
                     Heat shield
                 </text>
-                <text x={107} y={83} fill="var(--muted)">
-                    Payload space
-                </text>
-
-                <line x1={222} x2={418} y1={116} y2={116} stroke="var(--series-1)" strokeWidth={2} />
-                {DEVICE.map((id, index) => (
-                    <g key={id}>
-                        <rect
-                            x={201 + index * 62}
-                            y={98}
-                            width={52}
-                            height={36}
-                            rx={4}
-                            fill="var(--surface)"
-                            stroke="var(--series-1)"
-                            strokeWidth={2}
-                        />
-                        <text x={227 + index * 62} y={121} textAnchor="middle" fill="var(--ink)" fontWeight={600}>
-                            {id}
-                        </text>
-                    </g>
-                ))}
-
-                <path d="M41 190V206M41 198H599M599 190V206" stroke="var(--axis)" fill="none" />
-                <text x={320} y={219} textAnchor="middle" fill="var(--muted)">
-                    3.1 m
-                </text>
-                <path d="M612 40H628M620 40V175M612 175H628" stroke="var(--axis)" fill="none" />
-                <text x={634} y={112} fill="var(--muted)">
-                    0.75 m
-                </text>
-            </svg>
-        </div>
+            </g>
+        </svg>
     );
 }

@@ -52,13 +52,13 @@ export default function Dashboard(props: Props) {
                             label="Period"
                             choices={RANGES}
                             chosen={range}
-                            address={(value) => `/?device=${device}&range=${value}`}
+                            address={(value) => `/readings?device=${device}&range=${value}`}
                         />
                         <Choices
                             label="Board"
                             choices={devices.map(({ name }) => ({ value: name, label: name }))}
                             chosen={device}
-                            address={(value) => `/?device=${value}&range=${range}`}
+                            address={(value) => `/readings?device=${value}&range=${range}`}
                         />
                         <p className="text-muted">
                             {pointed

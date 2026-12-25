@@ -9,6 +9,7 @@ pub struct Selection {
     device: Option<String>,
 }
 
+#[laravel::auth::page(home)]
 pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
     let devices = Device::query().order_by(Device::name.asc()).get().await?;
     let device = select_device(&devices, selection.device.as_deref())?;

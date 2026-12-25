@@ -10,16 +10,16 @@ async fn queues_a_command_and_lists_it(app: Application) -> laravel::Result<()> 
 
     app.post("/devices/SF1/commands")
         .acting_as(&user)
-        .from("/?device=SF1&range=day")
+        .from("/readings?device=SF1&range=day")
         .form([
             ("set_sample_interval_s", "10"),
             ("set_send_interval_s", ""),
             ("sample_now", "on"),
         ])
         .await
-        .assert_redirect_to("/?device=SF1&range=day");
+        .assert_redirect_to("/readings?device=SF1&range=day");
 
-    app.get("/")
+    app.get("/readings")
         .acting_as(&user)
         .await
         .assert_inertia()
@@ -51,7 +51,7 @@ async fn lists_only_the_ten_latest_commands_of_the_device_shown(app: Application
             .assert_redirect();
     }
 
-    let page = app.get("/?device=SF1").acting_as(&user).await.assert_inertia();
+    let page = app.get("/readings?device=SF1").acting_as(&user).await.assert_inertia();
     page.has_count("commands", 10)
         .equals("commands.0.set_send_interval_s", 11);
     Ok(())

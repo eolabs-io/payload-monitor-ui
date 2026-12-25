@@ -6,14 +6,14 @@ use crate::{NOW_MS, receive};
 
 #[laravel::test]
 async fn guests_are_sent_to_the_login_page(app: Application) {
-    app.get("/").await.assert_redirect_to("/login");
+    app.get("/readings").await.assert_redirect_to("/login");
 }
 
 #[laravel::test]
 async fn an_empty_dashboard_says_so(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
-    app.get("/")
+    app.get("/readings")
         .acting_as(&user)
         .await
         .assert_ok()
@@ -30,7 +30,7 @@ async fn shows_the_device_heard_from_first_in_the_alphabet(app: Application) -> 
     receive(&app, "SF2", 7, 1).await;
     receive(&app, "SF1", 3, 2).await;
 
-    app.get("/")
+    app.get("/readings")
         .acting_as(&user)
         .await
         .assert_inertia()
@@ -53,9 +53,12 @@ async fn shows_the_device_asked_for(app: Application) -> laravel::Result<()> {
     receive(&app, "SF1", 3, 2).await;
     receive(&app, "SF2", 7, 1).await;
 
-    let page = app.get("/?device=SF2").acting_as(&user).await.assert_inertia();
+    let page = app.get("/readings?device=SF2").acting_as(&user).await.assert_inertia();
     page.equals("device", "SF2").equals("latest.TT-101_degC", 7.0);
-    app.get("/?device=SF9").acting_as(&user).await.assert_status(404);
+    app.get("/readings?device=SF9")
+        .acting_as(&user)
+        .await
+        .assert_status(404);
     Ok(())
 }
 
@@ -73,7 +76,7 @@ async fn a_range_shows_only_its_own_readings_oldest_first(app: Application) -> l
         ("week", vec![2.0, 3.0, 5.0]),
         ("nonsense", vec![3.0, 4.0, 5.0]),
     ] {
-        app.get(format!("/?range={range}"))
+        app.get(format!("/readings?range={range}"))
             .acting_as(&user)
             .await
             .assert_inertia()
@@ -94,7 +97,7 @@ async fn keeps_the_latest_reading_when_it_is_older_than_the_range(app: Applicati
     let user = User::factory().create().await?;
     receive(&app, "SF1", 1, 700_000).await;
 
-    let page = app.get("/").acting_as(&user).await.assert_inertia();
+    let page = app.get("/readings").acting_as(&user).await.assert_inertia();
     page.has_count("readings", 0).equals("latest.TT-101_degC", 1.0);
     Ok(())
 }

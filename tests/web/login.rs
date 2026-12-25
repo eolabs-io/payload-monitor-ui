@@ -68,3 +68,17 @@ async fn redirects_stay_on_https_behind_a_proxy_on_this_computer(app: Applicatio
     let stranger = request([203, 0, 113, 9]).await;
     assert!(stranger.header("location").unwrap().starts_with("http://"));
 }
+
+#[laravel::test]
+async fn the_overview_is_the_first_page_after_logging_in(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    let form = [("email", user.email.as_str()), ("password", "password")];
+    let response = app.post("/login").form(form).await;
+    response.assert_redirect_to("/");
+
+    let page = app.get("/").with_cookies_from(&response).await.assert_inertia();
+    page.component("Overview");
+    app.get("/login").acting_as(&user).await.assert_redirect_to("/");
+    Ok(())
+}

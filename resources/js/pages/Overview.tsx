@@ -17,21 +17,13 @@ interface Props {
 }
 
 const POLL_MS = 5000;
-const CAPSULE = [
-    { name: 'Size', value: '3.1 m wide, 0.75 m high' },
-    { name: 'Payload space', value: 'About 2.5 × 1.5 × 0.5 m' },
-    { name: 'Payload mass', value: 'Up to 1,000 kg' },
-    { name: 'Return', value: 'Parachutes, then splashdown in the Pacific' },
-];
-const SOURCES = [
-    {
-        name: 'Spaceflight Now',
-        url: 'https://spaceflightnow.com/2026/06/23/live-coverage-spacex-to-launch-reentry-capsule-demo-mission-called-starfall/',
-    },
-    {
-        name: 'Gizmodo',
-        url: 'https://gizmodo.com/how-to-watch-spacex-launch-its-secretive-starfall-capsule-2000775319',
-    },
+const PAYLOAD = [
+    { name: 'Mass', value: 'Up to 1,000 kg' },
+    { name: 'Power', value: '1 kW' },
+    { name: 'Data', value: 'Ethernet' },
+    { name: 'Connection', value: 'Continuous, over Starlink' },
+    { name: 'Volume', value: 'About 2.5 × 1.5 × 0.5 m' },
+    { name: 'Time in orbit', value: 'Weeks, set by the payload’s needs' },
 ];
 
 export default function Overview({ user, devices, device, now_ms, latest }: Props) {
@@ -44,30 +36,32 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
             <Header user={user} device={device} current="overview" />
 
             <main className="grid grid-cols-1 gap-10">
-                <section className="grid grid-cols-1 gap-4 pt-4">
-                    <div className="max-w-2xl">
+                <section className="grid grid-cols-1 items-center gap-8 pt-4 lg:grid-cols-[3fr_2fr]">
+                    <div>
                         <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
                             Sensors that ride inside the payload
                         </h1>
-                        <p className="mt-3 text-muted">
+                        <p className="mt-3 max-w-xl text-muted">
                             This device goes in the payload of{' '}
-                            <a
-                                href="https://www.spacex.com/starfall"
-                                className="underline"
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                Starfall
-                            </a>
-                            , SpaceX’s capsule for bringing cargo back from space. It measures the air, motion and
-                            magnetic field around it.
+                            <Source url="https://www.spacex.com/starfall">Starfall</Source>, SpaceX’s capsule for
+                            research and manufacturing in orbit. It measures the air, motion and magnetic field around
+                            it.
                         </p>
+                        <h2 className="mt-8 font-semibold">What the capsule gives a payload</h2>
+                        <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                            {PAYLOAD.map(({ name, value }) => (
+                                <div key={name} className="border-t border-line py-2">
+                                    <dt className="text-xs text-muted">{name}</dt>
+                                    <dd>{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
-                    <figure className="max-w-2xl">
+                    <figure>
                         <Capsule />
                         <figcaption className="mt-2 text-xs text-muted">
-                            A simplified side view, with the capsule to scale. The size and place of the device in the
-                            payload are only illustrative.
+                            The capsule opened up, simplified. The size and place of the device in the payload are only
+                            illustrative.
                         </figcaption>
                     </figure>
                 </section>
@@ -80,12 +74,12 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
                                 label="Board"
                                 choices={devices.map(({ name }) => ({ value: name, label: name }))}
                                 chosen={device}
-                                address={(value) => `/overview?device=${value}`}
+                                address={(value) => `/?device=${value}`}
                             />
                         )}
                         <Status device={device} elapsedMs={lastSeen === undefined ? null : now_ms - lastSeen} />
                         {device !== null && (
-                            <Link href={`/?device=${device}`} className="button text-sm sm:ml-auto">
+                            <Link href={`/readings?device=${device}`} className="button text-sm sm:ml-auto">
                                 Charts and commands for {device}
                             </Link>
                         )}
@@ -97,30 +91,15 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
                     </div>
                 </section>
 
-                <section className="max-w-3xl pb-8">
-                    <h2 className="text-xl font-semibold">The capsule around it</h2>
-                    <dl className="mt-3 text-sm">
-                        {CAPSULE.map(({ name, value }) => (
-                            <div key={name} className="grid gap-x-4 border-t border-line py-2 sm:grid-cols-[10rem_1fr]">
-                                <dt className="text-muted">{name}</dt>
-                                <dd>{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                    <p className="mt-3 text-sm text-muted">
-                        Press reports from June 2026, mostly based on FAA documents. They do not say whether the payload
-                        space is pressurised, heated or powered. Sources:{' '}
-                        {SOURCES.map(({ name, url }, index) => (
-                            <span key={url}>
-                                {index > 0 && ', '}
-                                <a href={url} className="underline" target="_blank" rel="noreferrer">
-                                    {name}
-                                </a>
-                            </span>
-                        ))}
-                        .
-                    </p>
-                </section>
+                <p className="max-w-3xl pb-8 text-xs text-muted">
+                    Capsule facts are from <Source url="https://www.spacex.com/starfall">SpaceX</Source>, read in
+                    December 2026, except the volume, which is from{' '}
+                    <Source url="https://gizmodo.com/how-to-watch-spacex-launch-its-secretive-starfall-capsule-2000775319">
+                        Gizmodo
+                    </Source>
+                    . SpaceX offers vacuum and radiation to payloads that want them, but neither source says whether the
+                    payload volume itself is kept warm or under pressure.
+                </p>
             </main>
         </div>
     );
@@ -140,5 +119,13 @@ function Status({ device, elapsedMs }: { device: string | null; elapsedMs: numbe
             />
             {live ? 'Live' : 'Not live'} · {device} last heard from {ago(elapsedMs)}
         </p>
+    );
+}
+
+function Source({ url, children }: { url: string; children: string }) {
+    return (
+        <a href={url} className="underline" target="_blank" rel="noreferrer">
+            {children}
+        </a>
     );
 }

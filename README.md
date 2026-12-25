@@ -7,9 +7,9 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
 - **Boards** send readings to `/v1/samples` and collect commands. The contract is
   `docs/api.md` in the firmware; this replaces its test server,
   `server/starfall_server.py`, on the same port with the same messages.
-- **People** log in at `/` to see charts and a table for four time ranges, and to
-  send a board a command. `/overview` shows where the device rides, its parts and
-  their latest values. Both pages refresh every 5 seconds.
+- **People** log in and first see the overview at `/`: where the device rides, its
+  parts and their latest values. `/readings` has charts and a table for four time
+  ranges, and sends a board commands. Both pages refresh every 5 seconds.
 
 ## Set up
 
