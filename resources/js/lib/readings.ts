@@ -1,4 +1,4 @@
-/** One round of readings, as the board sent it. Names are explained in the firmware's TAGS.md. */
+/** One round of readings, as the board sent it. Names are explained in the firmware's docs/TAGS.md. */
 export interface Reading {
     id: string;
     utc_ms: number;

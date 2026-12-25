@@ -4,7 +4,7 @@ import { chartsFor, columnsOf, formatValue, valueOf } from './readings';
 
 const base = { id: 'SF1-8f3a21c4-1', utc_ms: 1 };
 
-/** The names in SAMPLE_READINGS, in the firmware's src/sample.h. */
+/** The names in Sample::columns, in the firmware's app/core/sampling/sample.cpp. */
 const SENT = [
     'TT-101_degC',
     'TT-102_degC',

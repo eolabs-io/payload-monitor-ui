@@ -12,7 +12,7 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
   parts and their latest values. `/readings` has charts and a table for four time
   ranges. `/commands` sends a board commands and lists the latest ones. These three
   refresh every 5 seconds. `/design` explains how the device is made, starting from
-  the firmware's `TAGS.md` and `docs/legend.svg`; update it when they change.
+  the firmware's `docs/TAGS.md` and `docs/legend.svg`; update it when they change.
 
 ## Set up
 

@@ -1,6 +1,6 @@
 import { assembliesFor, tagsOf } from './device';
 
-/** What the firmware's TAGS.md and docs/legend.svg say about how the device is put together. */
+/** What the firmware's docs/TAGS.md and docs/legend.svg say about how the device is put together. */
 const NAMES: Record<string, string> = {
     'TT-101': 'Board temperature',
     'TT-102': 'Air temperature',

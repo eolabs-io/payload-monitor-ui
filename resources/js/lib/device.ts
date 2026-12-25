@@ -20,7 +20,7 @@ export interface Chip {
 }
 
 export interface Assembly {
-    /** The wiring designator in the firmware's TAGS.md. */
+    /** The wiring designator in the firmware's docs/TAGS.md. */
     id: string;
     title: string;
     part: string;
