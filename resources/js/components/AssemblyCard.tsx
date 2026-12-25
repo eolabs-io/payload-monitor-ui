@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { Assembly, Measurement } from '../lib/device';
 import { formatValue, valueOf } from '../lib/readings';
 import type { Reading } from '../lib/readings';
@@ -5,9 +7,10 @@ import type { Reading } from '../lib/readings';
 interface Props {
     assembly: Assembly;
     latest: Reading | null;
+    children?: ReactNode;
 }
 
-export default function AssemblyCard({ assembly, latest }: Props) {
+export default function AssemblyCard({ assembly, latest, children }: Props) {
     const { id, title, part, note, measurements } = assembly;
     const titles = [...new Set(measurements.map((measurement) => measurement.title))];
 
@@ -19,6 +22,7 @@ export default function AssemblyCard({ assembly, latest }: Props) {
             </h3>
             <p className="text-xs text-muted">{part}</p>
             {note && <p className="mt-3 text-sm">{note}</p>}
+            {children}
             {titles.map((name) => (
                 <Values
                     key={name}

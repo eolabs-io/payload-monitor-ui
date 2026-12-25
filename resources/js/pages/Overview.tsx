@@ -1,10 +1,12 @@
 import { Head, Link, usePoll } from '@inertiajs/react';
 
 import AssemblyCard from '../components/AssemblyCard';
+import BoardStatus from '../components/BoardStatus';
 import Capsule from '../components/Capsule';
 import Choices from '../components/Choices';
 import Header from '../components/Header';
-import { assembliesFor, isLive } from '../lib/device';
+import { assembliesFor } from '../lib/device';
+import type { Status } from '../lib/device';
 import type { Reading } from '../lib/readings';
 import { ago } from '../lib/time';
 
@@ -13,6 +15,7 @@ interface Props {
     devices: { name: string; last_seen_ms: number }[];
     device: string | null;
     now_ms: number;
+    status: Status | null;
     latest: Reading | null;
 }
 
@@ -26,7 +29,7 @@ const PAYLOAD = [
     { name: 'Time in orbit', value: 'Weeks, set by the payload’s needs' },
 ];
 
-export default function Overview({ user, devices, device, now_ms, latest }: Props) {
+export default function Overview({ user, devices, device, now_ms, status, latest }: Props) {
     const lastSeen = devices.find((candidate) => candidate.name === device)?.last_seen_ms;
     usePoll(POLL_MS);
 
@@ -77,7 +80,11 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
                                 address={(value) => `/?device=${value}`}
                             />
                         )}
-                        <Status device={device} elapsedMs={lastSeen === undefined ? null : now_ms - lastSeen} />
+                        <LastHeard
+                            device={device}
+                            elapsedMs={lastSeen === undefined ? null : now_ms - lastSeen}
+                            live={status !== null && status.state !== 'offline'}
+                        />
                         {device !== null && (
                             <Link href={`/readings?device=${device}`} className="button text-sm sm:ml-auto">
                                 Charts for {device}
@@ -86,7 +93,9 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
                     </div>
                     <div className="grid gap-4 md:grid-cols-2">
                         {assembliesFor(latest).map((assembly) => (
-                            <AssemblyCard key={assembly.id} assembly={assembly} latest={latest} />
+                            <AssemblyCard key={assembly.id} assembly={assembly} latest={latest}>
+                                {assembly.id === 'A1' && status && <BoardStatus status={status} />}
+                            </AssemblyCard>
                         ))}
                     </div>
                 </section>
@@ -105,11 +114,10 @@ export default function Overview({ user, devices, device, now_ms, latest }: Prop
     );
 }
 
-function Status({ device, elapsedMs }: { device: string | null; elapsedMs: number | null }) {
+function LastHeard({ device, elapsedMs, live }: { device: string | null; elapsedMs: number | null; live: boolean }) {
     if (elapsedMs === null) {
         return <p className="text-sm text-muted">No board has sent anything yet. Values appear here when one does.</p>;
     }
-    const live = isLive(elapsedMs);
 
     return (
         <p className="flex items-center gap-2 text-sm text-muted">

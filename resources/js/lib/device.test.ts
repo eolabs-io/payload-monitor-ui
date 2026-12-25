@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { assembliesFor, isLive } from './device';
+import { assembliesFor, factsOf, problemName } from './device';
+import type { Status } from './device';
 import { chartsFor } from './readings';
 
 const base = { id: 'SF1-8f3a21c4-1', utc_ms: 1 };
@@ -39,9 +40,60 @@ describe('assembliesFor', () => {
     });
 });
 
-describe('isLive', () => {
-    it('counts a board as live for a minute after it was heard', () => {
-        expect(isLive(59_999)).toBe(true);
-        expect(isLive(60_000)).toBe(false);
+describe('problemName', () => {
+    it('says what an instrument measures, so that its tag means something', () => {
+        expect(problemName('XT-107')).toBe('XT-107 magnetic field');
+        expect(problemName('TT-102')).toBe('TT-102 temperature');
+        expect(problemName('UR-108')).toBe('UR-108 recorder');
+        expect(problemName('clock')).toBe('clock not synced in the last hour');
+        expect(problemName('LT-113')).toBe('LT-113');
+    });
+});
+
+describe('factsOf', () => {
+    const status: Status = {
+        state: 'ok',
+        problems: [],
+        network: 'wired',
+        uptime_s: 1043,
+        clock_age_s: 42,
+        waiting: 12,
+        lost: 0,
+        sample_interval_s: 1,
+        send_interval_s: 10,
+    };
+
+    it('puts the board’s status in words', () => {
+        expect(factsOf(status)).toEqual([
+            { name: 'Network', value: 'Wired' },
+            { name: 'Running for', value: '17 min' },
+            { name: 'Clock synced', value: '42 s ago' },
+            { name: 'Takes a sample', value: 'Every 1 s' },
+            { name: 'Sends', value: 'Every 10 s' },
+            { name: 'Waiting to be sent', value: '12 readings' },
+            { name: 'Lost since power-up', value: '0 readings' },
+        ]);
+    });
+
+    it('names the other networks, a clock never set, and what the board left out', () => {
+        const facts = factsOf({ ...status, network: 'wifi', clock_age_s: null, waiting: 1, lost: undefined });
+        expect(facts.map(({ value }) => value)).toEqual([
+            'Wi-Fi, the backup',
+            '17 min',
+            'Never',
+            'Every 1 s',
+            'Every 10 s',
+            '1 reading',
+            '–',
+        ]);
+        expect(factsOf({ ...status, network: 'none', uptime_s: undefined, clock_age_s: undefined })).toMatchObject([
+            { value: 'None' },
+            { value: '–' },
+            { value: '–' },
+            {},
+            {},
+            {},
+            {},
+        ]);
     });
 });
