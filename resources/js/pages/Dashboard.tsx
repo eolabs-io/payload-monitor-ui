@@ -71,7 +71,7 @@ export default function Dashboard(props: Props) {
                     <main className="grid gap-4 md:grid-cols-2">
                         {chartsFor(readings).map((chart) => (
                             <LineChart
-                                key={chart.tag}
+                                key={chart.series[0].name}
                                 chart={chart}
                                 readings={readings}
                                 latest={latest}
@@ -84,7 +84,8 @@ export default function Dashboard(props: Props) {
                     </main>
                     <p className="text-xs text-muted">
                         Charts and table show at most about 300 readings, spread evenly over the period. Short peaks
-                        between them may be missing in longer periods.
+                        between them may be missing in longer periods. Light is in counts, which are not a unit of
+                        light: compare a band with itself over time, not with other bands.
                     </p>
                     <ReadingsTable readings={readings} />
                     <Commands key={device} device={device} commands={commands} />

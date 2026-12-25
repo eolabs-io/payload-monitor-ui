@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function AssemblyCard({ assembly, latest }: Props) {
-    const { id, title, part, measurements } = assembly;
+    const { id, title, part, note, measurements } = assembly;
     const titles = [...new Set(measurements.map((measurement) => measurement.title))];
 
     return (
@@ -18,12 +18,7 @@ export default function AssemblyCard({ assembly, latest }: Props) {
                 <span className="text-xs font-normal text-muted">{id}</span>
             </h3>
             <p className="text-xs text-muted">{part}</p>
-            {measurements.length === 0 && (
-                <p className="mt-3 text-sm">
-                    Saves every reading to a microSD card on the device. It measures nothing itself, so it has no live
-                    value.
-                </p>
-            )}
+            {note && <p className="mt-3 text-sm">{note}</p>}
             {titles.map((name) => (
                 <Values
                     key={name}

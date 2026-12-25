@@ -16,6 +16,8 @@ export interface Assembly {
     id: string;
     title: string;
     part: string;
+    /** What a person needs to know to read its values. */
+    note?: string;
     measurements: Measurement[];
 }
 
@@ -30,7 +32,27 @@ const ASSEMBLIES = [
         part: 'ISM330DHCX and MMC5983MA on SparkFun SEN-19895',
         tags: ['VT-105', 'ST-106', 'XT-107'],
     },
-    { id: 'A4', title: 'Recorder', part: 'Qwiic OpenLog, SparkFun DEV-15164', tags: [] },
+    {
+        id: 'A4',
+        title: 'Recorder',
+        part: 'Qwiic OpenLog, SparkFun DEV-15164',
+        note: 'Saves every reading to a microSD card on the device. It measures nothing itself, so it has no live value.',
+        tags: [],
+    },
+    {
+        id: 'A5',
+        title: 'Light',
+        part: 'TCS3448 on Adafruit 6525',
+        note: 'Counts are not a unit of light. Compare a band with itself over time, not with other bands.',
+        tags: ['AT-109'],
+    },
+    {
+        id: 'A6',
+        title: 'Chip power',
+        part: 'INA228 on Adafruit 5832',
+        note: 'Covers the RW612 chip and its radio, not the rest of the board. Current and power are averages since the reading before.',
+        tags: ['ET-110', 'IT-111', 'JT-112'],
+    },
 ];
 
 /** The parts of the device with what each measures, then any readings that newer firmware added. */

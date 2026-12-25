@@ -17,7 +17,7 @@ interface Props {
 
 const WIDTH = 480;
 const HEIGHT = 190;
-const PLOT = { left: 52, right: WIDTH - 10, top: 10, bottom: HEIGHT - 24 };
+const PLOT = { left: 58, right: WIDTH - 10, top: 10, bottom: HEIGHT - 24 };
 const TIME_TICKS = 3;
 const DAY_MS = 86_400_000;
 const TEN_MINUTES_MS = 600_000;

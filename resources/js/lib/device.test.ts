@@ -21,6 +21,18 @@ describe('assembliesFor', () => {
         expect(recorder.measurements).toEqual([]);
     });
 
+    it('has the light and chip power sensors as assemblies of their own', () => {
+        const [light, power] = assembliesFor(null).slice(4);
+        expect(light).toMatchObject({ id: 'A5', title: 'Light' });
+        expect(light.measurements).toHaveLength(13);
+        expect(power).toMatchObject({ id: 'A6', title: 'Chip power' });
+        expect(power.measurements.map(({ tag, unit }) => `${tag} ${unit}`)).toEqual([
+            'ET-110 V',
+            'IT-111 A',
+            'JT-112 W',
+        ]);
+    });
+
     it('lists readings from newer firmware by themselves', () => {
         const extra = assembliesFor({ ...base, 'LT-109_mm': 4 }).at(-1);
         expect(extra).toMatchObject({ id: 'New', measurements: [{ name: 'LT-109_mm', unit: 'mm' }] });

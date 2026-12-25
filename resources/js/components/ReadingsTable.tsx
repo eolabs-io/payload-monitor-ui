@@ -14,7 +14,7 @@ export default function ReadingsTable({ readings }: { readings: Reading[] }) {
                             <th className="py-1 pr-4 text-left font-medium">Time</th>
                             {columns.map((name) => (
                                 <th key={name} className="py-1 pl-4 font-medium">
-                                    {name.replace('_', ' ')}
+                                    {name.replaceAll('_', ' ')}
                                 </th>
                             ))}
                         </tr>

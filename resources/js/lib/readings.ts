@@ -22,6 +22,14 @@ export interface Chart {
 const axes = (tag: string, unit: string): Series[] =>
     ['X', 'Y', 'Z'].map((axis) => ({ name: `${tag}${axis}_${unit}`, label: axis }));
 
+const light = (range: string, ...nanometres: number[]): Chart => ({
+    title: `Light, ${range}`,
+    tag: 'AT-109',
+    unit: 'counts',
+    decimals: 1,
+    series: nanometres.map((nm) => ({ name: `AT-109_${nm}nm_counts`, label: `${nm} nm` })),
+});
+
 const INSTRUMENTS: Chart[] = [
     {
         title: 'Temperature',
@@ -50,6 +58,32 @@ const INSTRUMENTS: Chart[] = [
     { title: 'Acceleration', tag: 'VT-105', unit: 'm/s²', decimals: 2, series: axes('VT-105', 'm/s2') },
     { title: 'Rotation', tag: 'ST-106', unit: 'deg/s', decimals: 2, series: axes('ST-106', 'deg/s') },
     { title: 'Magnetic field', tag: 'XT-107', unit: 'µT', decimals: 1, series: axes('XT-107', 'uT') },
+    light('violet to blue', 407, 424, 450),
+    light('blue to green', 473, 516, 546),
+    light('green to red', 560, 596, 636),
+    light('red to near infrared', 687, 748, 855),
+    { ...light('all visible'), series: [{ name: 'AT-109_clear_counts', label: 'Clear' }] },
+    {
+        title: 'Chip voltage',
+        tag: 'ET-110',
+        unit: 'V',
+        decimals: 3,
+        series: [{ name: 'ET-110_V', label: 'At that moment' }],
+    },
+    {
+        title: 'Chip current',
+        tag: 'IT-111',
+        unit: 'A',
+        decimals: 4,
+        series: [{ name: 'IT-111_A', label: 'Average since the last reading' }],
+    },
+    {
+        title: 'Chip power',
+        tag: 'JT-112',
+        unit: 'W',
+        decimals: 3,
+        series: [{ name: 'JT-112_W', label: 'Average since the last reading' }],
+    },
 ];
 
 const KNOWN = new Set(INSTRUMENTS.flatMap((chart) => chart.series.map((series) => series.name)));
