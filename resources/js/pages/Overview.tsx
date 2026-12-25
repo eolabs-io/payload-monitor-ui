@@ -22,7 +22,7 @@ interface Props {
 
 const POLL_MS = 5000;
 const OFFERS = [
-    { name: 'Sampling', value: 'Every sensor, once a second' },
+    { name: 'Sampling', value: 'Configurable, every 1 s by default' },
     { name: 'Storage', value: 'Every reading, on a microSD card' },
     { name: 'Time', value: 'UTC, within 50 ms at each sync' },
     { name: 'Network', value: 'Ethernet, with Wi-Fi as backup' },
