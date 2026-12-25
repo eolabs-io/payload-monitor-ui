@@ -21,13 +21,13 @@ interface Props {
 }
 
 const POLL_MS = 5000;
-const PAYLOAD = [
-    { name: 'Mass', value: 'Up to 1,000 kg' },
-    { name: 'Power', value: '1 kW' },
-    { name: 'Data', value: 'Ethernet' },
-    { name: 'Connection', value: 'Continuous, over Starlink' },
-    { name: 'Volume', value: 'About 2.5 × 1.5 × 0.5 m' },
-    { name: 'Time in orbit', value: 'Weeks, set by the payload’s needs' },
+const OFFERS = [
+    { name: 'Sampling', value: 'Every sensor, once a second' },
+    { name: 'Storage', value: 'Every reading, on a microSD card' },
+    { name: 'Time', value: 'UTC, within 50 ms at each sync' },
+    { name: 'Network', value: 'Ethernet, with Wi-Fi as backup' },
+    { name: 'Health', value: 'Names each sensor that fails' },
+    { name: 'If a sensor fails', value: 'The others carry on; it is retried' },
 ];
 
 export default function Overview({ user, devices, device, now_ms, status, latest }: Props) {
@@ -51,9 +51,9 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                             for research and manufacturing in orbit. It measures temperature, pressure, humidity,
                             motion, magnetic field, light and its main chip’s power use.
                         </p>
-                        <h2 className="mt-8 font-semibold">What the capsule gives a payload</h2>
+                        <h2 className="mt-8 font-semibold">What the device offers</h2>
                         <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
-                            {PAYLOAD.map(({ name, value }) => (
+                            {OFFERS.map(({ name, value }) => (
                                 <div key={name} className="border-t border-line py-2">
                                     <dt className="text-xs text-muted">{name}</dt>
                                     <dd>{value}</dd>
@@ -102,13 +102,11 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                 </section>
 
                 <p className="max-w-3xl pb-8 text-xs text-muted">
-                    Capsule facts are from <NewTabLink url="https://www.spacex.com/starfall">SpaceX</NewTabLink>, read
-                    in December 2026, except the volume, which is from{' '}
+                    The capsule drawing uses the payload volume given by{' '}
                     <NewTabLink url="https://gizmodo.com/how-to-watch-spacex-launch-its-secretive-starfall-capsule-2000775319">
                         Gizmodo
                     </NewTabLink>
-                    . SpaceX offers vacuum and radiation to payloads that want them, but neither source says whether the
-                    payload volume itself is kept warm or under pressure.
+                    , about 2.5 × 1.5 × 0.5 m, read in December 2026.
                 </p>
             </main>
         </div>
