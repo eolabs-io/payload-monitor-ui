@@ -26,7 +26,7 @@ const OFFERS = [
     { name: 'Storage', value: 'HTTPS API, with microSD as backup' },
     { name: 'Time', value: 'UTC, within 50 ms at each sync' },
     { name: 'Network', value: 'Wired Ethernet' },
-    { name: 'Health', value: 'Names each sensor that fails' },
+    { name: 'Health', value: 'Monitors itself and reports faults' },
     { name: 'Expandable', value: 'Add sensors on the shared I2C bus' },
 ];
 
