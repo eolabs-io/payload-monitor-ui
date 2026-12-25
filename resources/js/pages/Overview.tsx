@@ -100,14 +100,6 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                         ))}
                     </div>
                 </section>
-
-                <p className="max-w-3xl pb-8 text-xs text-muted">
-                    The capsule drawing uses the payload volume given by{' '}
-                    <NewTabLink url="https://gizmodo.com/how-to-watch-spacex-launch-its-secretive-starfall-capsule-2000775319">
-                        Gizmodo
-                    </NewTabLink>
-                    , about 2.5 × 1.5 × 0.5 m, read in December 2026.
-                </p>
             </main>
         </div>
     );
