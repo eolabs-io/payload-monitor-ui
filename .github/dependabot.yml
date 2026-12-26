@@ -10,3 +10,7 @@ updates:
           github-actions:
               patterns:
                   - '*'
+      ignore:
+          # Its versions are Rust's, and some of its tags are for releases that do not
+          # exist. Change it by hand, together with rust-toolchain.toml.
+          - dependency-name: dtolnay/rust-toolchain
