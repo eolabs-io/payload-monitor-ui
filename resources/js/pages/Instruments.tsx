@@ -36,7 +36,7 @@ export default function Instruments({ user, devices, device, now_ms, status, lat
     usePoll(POLL_MS);
 
     return (
-        <div className="mx-auto grid max-w-[90rem] grid-cols-1 gap-5 p-4 lg:px-8">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">
             <Head title="Instruments" />
             <Header user={user} device={device} current="instruments" />
 
@@ -53,7 +53,7 @@ export default function Instruments({ user, devices, device, now_ms, status, lat
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_15rem]">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
                     <section>
                         <h2 className="mb-3.5 font-semibold">Checks</h2>
                         <Checks checks={checks} />
@@ -78,7 +78,7 @@ export default function Instruments({ user, devices, device, now_ms, status, lat
                         </div>
                     </div>
 
-                    <section className="lg:col-span-2 xl:col-span-1">
+                    <section className="lg:col-span-2">
                         <h2 className="font-semibold">
                             Light <span className="font-normal text-muted">counts</span>
                         </h2>
