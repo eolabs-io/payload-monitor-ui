@@ -1,5 +1,6 @@
 use laravel::db::{self, values};
 
+use super::events;
 use crate::messages::{Actions, Upload};
 use crate::models::{Command, CommandStatus, Device};
 
@@ -9,11 +10,13 @@ const MAX_COMMANDS_PER_REPLY: u64 = 8;
 /// Saves an upload, all or nothing, and returns the commands the board should carry out. Sending the same upload twice
 /// changes nothing the second time.
 pub async fn save(upload: &Upload) -> laravel::Result<Vec<Command>> {
+    let now_ms = laravel::now().timestamp().as_millisecond();
     db::transaction(async |_| {
         save_samples(upload).await?;
         settle_commands(&upload.device, &upload.done, CommandStatus::Done).await?;
         settle_commands(&upload.device, &upload.rejected, CommandStatus::Rejected).await?;
-        note_board(upload).await?;
+        note_board(upload, now_ms).await?;
+        events::note_crossings(upload, now_ms).await?;
 
         waiting_commands(&upload.device).await
     })
@@ -53,7 +56,7 @@ async fn settle_commands(device: &str, ids: &[String], status: CommandStatus) ->
 }
 
 /// Keeps the board's status. One that lost power lost its settings, so queue them again.
-async fn note_board(upload: &Upload) -> laravel::Result<()> {
+async fn note_board(upload: &Upload, now_ms: i64) -> laravel::Result<()> {
     let Upload { device, boot, .. } = upload;
     let known = Device::query().filter(Device::name.eq(device)).first().await?;
     db::table("devices")
@@ -66,6 +69,7 @@ async fn note_board(upload: &Upload) -> laravel::Result<()> {
 
     if known.is_some_and(|known| known.boot != *boot) {
         restore_settings(device).await?;
+        events::note_restart(upload, now_ms).await?;
     }
     Ok(())
 }

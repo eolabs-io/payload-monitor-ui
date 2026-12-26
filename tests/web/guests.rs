@@ -9,6 +9,7 @@ async fn anyone_can_look_at_every_page(app: Application) {
     for (address, component) in [
         ("/", "Overview"),
         ("/instruments", "Instruments"),
+        ("/readiness", "Readiness"),
         ("/readings", "Dashboard"),
         ("/commands", "Commands"),
         ("/design", "Design"),

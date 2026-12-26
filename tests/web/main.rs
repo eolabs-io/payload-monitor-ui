@@ -7,6 +7,7 @@ mod guests;
 mod instruments;
 mod login;
 mod overview;
+mod readiness;
 mod users;
 
 use app::testing::DEVICE_KEY;

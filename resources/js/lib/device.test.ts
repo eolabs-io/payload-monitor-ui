@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { assembliesFor, factsOf, problemName } from './device';
+import { assembliesFor, factsOf, problemName, restartCause } from './device';
 import type { Status } from './device';
 import { chartsFor } from './readings';
 
@@ -95,5 +95,21 @@ describe('factsOf', () => {
             {},
             {},
         ]);
+    });
+});
+
+describe('restartCause', () => {
+    it('names every cause the chip recorded', () => {
+        expect(restartCause(4)).toBe('watchdog');
+        expect(restartCause(1 + 64)).toBe('software, reset line');
+        expect(restartCause(127)).toBe(
+            'software, processor lockup, watchdog, debugger, code watchdog, tamper response, reset line',
+        );
+    });
+
+    it('says when there is none, or none was reported', () => {
+        expect(restartCause(0)).toBe('none recorded');
+        expect(restartCause(null)).toBe('not reported');
+        expect(restartCause(undefined)).toBe('not reported');
     });
 });

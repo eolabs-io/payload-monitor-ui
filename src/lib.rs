@@ -5,6 +5,7 @@ mod console;
 pub mod http;
 pub mod messages;
 pub mod models;
+pub mod readiness;
 pub mod routes;
 pub mod testing;
 

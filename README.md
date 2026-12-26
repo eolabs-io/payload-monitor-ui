@@ -9,8 +9,9 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
 - **People** need no account to look; only sending a command needs a login. They
   first see the overview at `/`: where the device rides, its
   parts and their latest values. `/instruments` shows the latest values as dials, with
-  what works and what does not. `/readings` has charts and a table for four time
-  ranges. `/commands` sends a board commands and lists the latest ones. These four
+  what works and what does not. `/readiness` says GO or NO-GO, with the limits behind it
+  and a log of events. `/readings` has charts and a table for four time
+  ranges. `/commands` sends a board commands and lists the latest ones. These five
   refresh every 5 seconds. `/design` explains how the device is made, starting from
   the firmware's `docs/TAGS.md` and `docs/legend.svg`; update it when they change.
 
@@ -57,9 +58,34 @@ on, anyone who can reach it can see every reading and command. It speaks
 plain HTTP: before it goes on the internet, put HTTPS in front of it, or anyone on
 the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 
+## Go or no-go
+
+A board is GO only if it calls on time, its latest reading is recent, it reports no
+problems, and every value in `src/readiness.rs` is within its limits. What is not known
+counts against it. The limits are examples, since there is no real payload yet:
+
+| Value | Limits | Why |
+|---|---|---|
+| Board temperature | 0 to 60 °C | a cautious range for electronics |
+| Air temperature | 10 to 35 °C | a room, with room to spare |
+| Air pressure | 0.95 to 1.05 bar | near sea level; higher up it needs changing |
+| Humidity | at most 60 %RH | drier than what lets metal corrode quickly |
+| Acceleration | 9.5 to 10.1 m/s² | gravity alone, so the board is at rest |
+| Rotation | at most 1 deg/s | at rest, with the sensor's own error |
+| Chip voltage | 3.1 to 3.5 V | 3.3 V, give or take 0.2 V |
+| Chip temperature | at most 85 °C | a cautious choice |
+| Free memory, free stack | at least 20,000 and 256 bytes | a margin before the software fails |
+
+The log records each time a value leaves its limits, goes missing or comes back, and each
+restart with its cause. It is written as uploads arrive, so it does not record silence,
+and a value that wavers around a limit fills it quickly. The simulator is always NO-GO,
+because its magnetic sensor is "unplugged".
+
 ## Layout
 
 - `src/messages.rs`: checks every message; nothing else trusts raw input
+- `src/readiness.rs`: the limits, and whether a board is GO
+- `src/actions/events.rs`: the event log
 - `src/actions/uploads.rs`: saves an upload and picks the commands to send back
 - `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
 - `resources/js/lib/`: chart arithmetic and the list of instruments

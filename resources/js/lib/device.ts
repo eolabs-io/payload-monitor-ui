@@ -135,10 +135,31 @@ export interface Status {
     lost?: number | null;
     sample_interval_s?: number | null;
     send_interval_s: number;
+    /** Why the chip last restarted: a sum of bits, or 0 if it recorded nothing. */
+    reset_causes?: number | null;
 }
 
 export const STATES = { ok: '✓ OK', degraded: '! Degraded', offline: '✕ Offline' };
 export const NETWORKS = { wired: 'Wired', wifi: 'Wi-Fi, the backup', none: 'None' };
+
+/** In the order of their bits. */
+const RESTART_CAUSES = [
+    'software',
+    'processor lockup',
+    'watchdog',
+    'debugger',
+    'code watchdog',
+    'tamper response',
+    'reset line',
+];
+
+export function restartCause(bits: number | null | undefined): string {
+    if (typeof bits !== 'number') {
+        return 'not reported';
+    }
+
+    return RESTART_CAUSES.filter((_, bit) => (bits >> bit) & 1).join(', ') || 'none recorded';
+}
 
 /** A problem as the board names it, with what that instrument is. */
 export function problemName(problem: string): string {
