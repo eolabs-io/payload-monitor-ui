@@ -137,7 +137,8 @@ export interface Status {
     send_interval_s: number;
 }
 
-const NETWORKS = { wired: 'Wired', wifi: 'Wi-Fi, the backup', none: 'None' };
+export const STATES = { ok: '✓ OK', degraded: '! Degraded', offline: '✕ Offline' };
+export const NETWORKS = { wired: 'Wired', wifi: 'Wi-Fi, the backup', none: 'None' };
 
 /** A problem as the board names it, with what that instrument is. */
 export function problemName(problem: string): string {

@@ -1,7 +1,5 @@
-import { factsOf, problemName } from '../lib/device';
+import { STATES, factsOf, problemName } from '../lib/device';
 import type { Status } from '../lib/device';
-
-const STATES = { ok: '✓ OK', degraded: '! Degraded', offline: '✕ Offline' };
 
 export default function BoardStatus({ status }: { status: Status }) {
     const { state, problems } = status;
