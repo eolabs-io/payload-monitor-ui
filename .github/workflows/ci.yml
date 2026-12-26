@@ -64,6 +64,9 @@ jobs:
 
             - name: Test
               run: npm test
+              env:
+                  # The Laravel plugin takes a test run for a development server.
+                  LARAVEL_BYPASS_ENV_CHECK: 1
 
             - name: Build assets
               run: npm run build

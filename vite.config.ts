@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
-export default defineConfig(({ isSsrBuild }) => ({
+export default defineConfig(({ isSsrBuild, mode }) => ({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
@@ -19,7 +19,8 @@ export default defineConfig(({ isSsrBuild }) => ({
         laravel({
             input: 'resources/js/app.tsx',
             refresh: ['resources/views/**'],
-            detectTls: 'payload-monitor-ui.test',
+            // Tests need no address, and Herd's certificates are not on GitHub.
+            detectTls: mode === 'test' ? false : 'payload-monitor-ui.test',
         }),
         inertia(),
         react(),
