@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::messages::{Actions, Settings};
+use crate::updates;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -31,13 +32,16 @@ impl Command {
         // Random, so a new database never reuses an id that a board remembers...
         let command_id = format!("cmd-{}", str::random(24));
 
-        create!(Command {
+        let command = create!(Command {
             command_id,
             device,
             actions,
             status: CommandStatus::Waiting
         })
-        .await
+        .await?;
+        updates::announce(device).await?;
+
+        Ok(command)
     }
 
     /// The newest value of each setting among commands, which must be oldest first.

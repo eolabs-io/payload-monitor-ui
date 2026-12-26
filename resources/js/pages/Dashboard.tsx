@@ -1,4 +1,4 @@
-import { Head, usePoll } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 
 import Choices from '../components/Choices';
@@ -8,6 +8,7 @@ import ReadingsTable from '../components/ReadingsTable';
 import { chartsFor } from '../lib/readings';
 import type { Reading } from '../lib/readings';
 import { ago } from '../lib/time';
+import { useLiveUpdates } from '../lib/updates';
 
 interface Props {
     user: { name: string } | null;
@@ -20,7 +21,6 @@ interface Props {
     readings: Reading[];
 }
 
-const POLL_MS = 5000;
 const RANGES = [
     { value: 'five_minutes', label: '5 min' },
     { value: 'hour', label: '1 hour' },
@@ -33,7 +33,7 @@ export default function Dashboard(props: Props) {
     const [pointedId, setPointedId] = useState<string>();
     const pointed = readings.find((reading) => reading.id === pointedId);
     const lastSeen = devices.find((candidate) => candidate.name === device)?.last_seen_ms;
-    usePoll(POLL_MS);
+    useLiveUpdates(device);
 
     return (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">

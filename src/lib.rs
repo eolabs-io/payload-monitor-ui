@@ -8,5 +8,6 @@ pub mod models;
 pub mod readiness;
 pub mod routes;
 pub mod testing;
+pub mod updates;
 
 pub use app::configure;

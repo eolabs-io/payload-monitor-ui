@@ -16,8 +16,14 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 subtle = "2"
 thiserror = "2"
-tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "sync"] }
 tracing = "0.1"
+
+# To read an event stream while it is still open.
+[dev-dependencies]
+axum = { version = "0.8", default-features = false }
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

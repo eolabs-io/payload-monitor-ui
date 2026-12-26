@@ -46,6 +46,8 @@ device key from step 4.
 ## Good to know
 
 - Data is in MySQL there, and in an SQLite file on your own computer. They do not share it.
+- Open pages refresh as soon as a board sends something. With more than one copy (replica) of
+  the app, a page may be at another copy than the board, and then waits up to 5 seconds.
 - A board calls every few seconds, so the environment never gets to sleep, and is paid for
   all the time while a board is on.
 - `Laravel Rust needs the [database-mysql] feature` means that the feature is missing from

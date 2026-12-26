@@ -1,4 +1,4 @@
-import { Head, usePoll } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 
 import Checks from '../components/Checks';
 import Choices from '../components/Choices';
@@ -9,6 +9,7 @@ import { basicChecks, blockers, eventText, rangeText, valueText } from '../lib/r
 import type { Limit, LoggedEvent, Readiness as Judgement } from '../lib/readiness';
 import type { Reading } from '../lib/readings';
 import { ago, duration } from '../lib/time';
+import { useLiveUpdates } from '../lib/updates';
 
 interface Props {
     user: { name: string } | null;
@@ -21,13 +22,12 @@ interface Props {
     events: LoggedEvent[];
 }
 
-const POLL_MS = 5000;
 const STATES = { within: '✓ Within', outside: '✕ Outside', missing: '? Not known' };
 
 export default function Readiness(props: Props) {
     const { user, devices, device, readiness, events } = props;
     const { limits } = readiness;
-    usePoll(POLL_MS);
+    useLiveUpdates(device);
 
     return (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">

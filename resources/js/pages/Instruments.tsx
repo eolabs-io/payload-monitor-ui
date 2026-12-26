@@ -1,4 +1,4 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import AxesTable from '../components/AxesTable';
@@ -15,6 +15,7 @@ import type { Dial } from '../lib/instruments';
 import { formatValue, valueOf } from '../lib/readings';
 import type { Reading } from '../lib/readings';
 import { ago } from '../lib/time';
+import { useLiveUpdates } from '../lib/updates';
 
 interface Props {
     user: { name: string } | null;
@@ -26,14 +27,13 @@ interface Props {
     day_highs: Record<string, number>;
 }
 
-const POLL_MS = 5000;
 /** These have a check of their own. */
 const CHECKED = new Set(['Network', 'Clock synced']);
 
 export default function Instruments({ user, devices, device, now_ms, status, latest, day_highs }: Props) {
     const checks = checksFor(status);
     const dials = dialsFor(latest);
-    usePoll(POLL_MS);
+    useLiveUpdates(device);
 
     return (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">

@@ -1,10 +1,11 @@
-import { Head, usePoll } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 
 import Choices from '../components/Choices';
 import CommandPanel from '../components/Commands';
 import type { Command } from '../components/Commands';
 import Header from '../components/Header';
 import { ago } from '../lib/time';
+import { useLiveUpdates } from '../lib/updates';
 
 interface Props {
     user: { name: string } | null;
@@ -14,11 +15,9 @@ interface Props {
     commands: Command[];
 }
 
-const POLL_MS = 5000;
-
 export default function Commands({ user, devices, device, now_ms, commands }: Props) {
     const lastSeen = devices.find((candidate) => candidate.name === device)?.last_seen_ms;
-    usePoll(POLL_MS);
+    useLiveUpdates(device);
 
     return (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">

@@ -12,7 +12,7 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
   what works and what does not. `/readiness` says GO or NO-GO, with the limits behind it
   and a log of events. `/readings` has charts and a table for four time
   ranges. `/commands` sends a board commands and lists the latest ones. These five
-  refresh every 5 seconds. `/design` explains how the device is made, starting from
+  refresh as soon as a board sends something, and every 5 seconds anyway. `/design` explains how the device is made, starting from
   the firmware's `docs/TAGS.md` and `docs/legend.svg`; update it when they change.
 
 ## Set up
@@ -92,6 +92,7 @@ because its magnetic sensor is "unplugged".
 - `src/messages.rs`: checks every message; nothing else trusts raw input
 - `src/readiness.rs`: the limits, and whether a board is GO
 - `src/actions/events.rs`: the event log
+- `src/updates.rs`: tells open pages that a board has news, through `/updates`
 - `src/actions/uploads.rs`: saves an upload and picks the commands to send back
 - `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
 - `resources/js/lib/`: chart arithmetic and the list of instruments

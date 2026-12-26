@@ -1,4 +1,4 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 import AssemblyCard from '../components/AssemblyCard';
 import BoardStatus from '../components/BoardStatus';
@@ -10,6 +10,7 @@ import { assembliesFor } from '../lib/device';
 import type { Status } from '../lib/device';
 import type { Reading } from '../lib/readings';
 import { ago } from '../lib/time';
+import { useLiveUpdates } from '../lib/updates';
 
 interface Props {
     user: { name: string } | null;
@@ -20,7 +21,6 @@ interface Props {
     latest: Reading | null;
 }
 
-const POLL_MS = 5000;
 const OFFERS = [
     { name: 'Sampling', value: 'Configurable, every 1 s by default' },
     { name: 'Storage', value: 'HTTPS API, with microSD as backup' },
@@ -32,7 +32,7 @@ const OFFERS = [
 
 export default function Overview({ user, devices, device, now_ms, status, latest }: Props) {
     const lastSeen = devices.find((candidate) => candidate.name === device)?.last_seen_ms;
-    usePoll(POLL_MS);
+    useLiveUpdates(device);
 
     return (
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4">

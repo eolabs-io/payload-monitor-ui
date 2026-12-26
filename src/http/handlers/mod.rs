@@ -6,4 +6,5 @@ pub mod instruments;
 pub mod login;
 pub mod overview;
 pub mod readiness;
+pub mod updates;
 pub mod v1;

@@ -8,6 +8,7 @@ mod instruments;
 mod login;
 mod overview;
 mod readiness;
+mod updates;
 mod users;
 
 use app::testing::DEVICE_KEY;

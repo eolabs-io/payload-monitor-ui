@@ -3,6 +3,7 @@ use laravel::db::{self, values};
 use super::events;
 use crate::messages::{Actions, Upload};
 use crate::models::{Command, CommandStatus, Device};
+use crate::updates;
 
 /// The board remembers this many commands per reply.
 const MAX_COMMANDS_PER_REPLY: u64 = 8;
@@ -17,6 +18,7 @@ pub async fn save(upload: &Upload) -> laravel::Result<Vec<Command>> {
         settle_commands(&upload.device, &upload.rejected, CommandStatus::Rejected).await?;
         note_board(upload, now_ms).await?;
         events::note_crossings(upload, now_ms).await?;
+        updates::announce(&upload.device).await?;
 
         waiting_commands(&upload.device).await
     })
