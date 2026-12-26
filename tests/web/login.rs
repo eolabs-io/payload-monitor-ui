@@ -58,8 +58,8 @@ async fn guessing_is_slowed_down(app: Application) -> laravel::Result<()> {
     Ok(())
 }
 
-#[laravel::test]
-async fn redirects_stay_on_https_behind_a_proxy_on_this_computer(app: Application) {
+/// The proxy says that people came by HTTPS, though it passes requests on by HTTP.
+async fn only_a_proxy_on_this_computer_is_believed(app: Application) {
     let request = |ip: [u8; 4]| app.post("/logout").with_ip(ip).header("x-forwarded-proto", "https");
 
     let trusted = request([127, 0, 0, 1]).await;
@@ -67,6 +67,24 @@ async fn redirects_stay_on_https_behind_a_proxy_on_this_computer(app: Applicatio
 
     let stranger = request([203, 0, 113, 9]).await;
     assert!(stranger.header("location").unwrap().starts_with("http://"));
+}
+
+#[laravel::test]
+async fn redirects_stay_on_https_behind_herd(app: Application) {
+    only_a_proxy_on_this_computer_is_believed(app).await;
+}
+
+fn on_a_server() -> Application {
+    app::testing::without_database()
+        .with_env("APP_ENV", "production")
+        // The test's requests take their scheme from here; Nginx passes them on by HTTP.
+        .with_env("APP_URL", "http://payload.example")
+        .create()
+}
+
+#[laravel::test(app = on_a_server)]
+async fn redirects_stay_on_https_behind_nginx(app: Application) {
+    only_a_proxy_on_this_computer_is_believed(app).await;
 }
 
 #[laravel::test]

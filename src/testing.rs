@@ -10,25 +10,27 @@ pub fn create() -> Application {
 }
 
 pub fn configure() -> ApplicationBuilder {
-    crate::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .with_envs([
-            ("APP_ENV", "testing"),
-            ("APP_DEBUG", "true"),
-            ("BCRYPT_ROUNDS", "4"),
-            ("BROADCAST_CONNECTION", "discard"),
-            ("CACHE_STORE", "memory"),
-            ("FEATURE_STORE", "memory"),
-            ("INERTIA_SSR", "false"),
-            ("MAIL_MAILER", "log"),
-            ("OTEL_SDK_DISABLED", "true"),
-            ("QUEUE_CONNECTION", "sync"),
-            ("SEARCH_ENGINE", "database"),
-            ("SESSION_DRIVER", "memory"),
-            ("SMS_SENDER", "log"),
-            ("PAYLOAD_MONITOR_ADMIN_KEY", ADMIN_KEY),
-            ("PAYLOAD_MONITOR_DEVICE_KEY", DEVICE_KEY),
-            ("WORKFLOW_STORE", "memory"),
-        ])
-        .refresh_database()
+    without_database().refresh_database()
+}
+
+/// For tests that need another environment, where the framework does not let a test empty the database.
+pub fn without_database() -> ApplicationBuilder {
+    crate::configure().for_testing(env!("CARGO_MANIFEST_DIR")).with_envs([
+        ("APP_ENV", "testing"),
+        ("APP_DEBUG", "true"),
+        ("BCRYPT_ROUNDS", "4"),
+        ("BROADCAST_CONNECTION", "discard"),
+        ("CACHE_STORE", "memory"),
+        ("FEATURE_STORE", "memory"),
+        ("INERTIA_SSR", "false"),
+        ("MAIL_MAILER", "log"),
+        ("OTEL_SDK_DISABLED", "true"),
+        ("QUEUE_CONNECTION", "sync"),
+        ("SEARCH_ENGINE", "database"),
+        ("SESSION_DRIVER", "memory"),
+        ("SMS_SENDER", "log"),
+        ("PAYLOAD_MONITOR_ADMIN_KEY", ADMIN_KEY),
+        ("PAYLOAD_MONITOR_DEVICE_KEY", DEVICE_KEY),
+        ("WORKFLOW_STORE", "memory"),
+    ])
 }
