@@ -60,8 +60,9 @@ the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 
 ## Deploying
 
-GitHub builds the program and the assets, and Laravel Forge puts them live, so the server
-never compiles anything. [docs/deploy.md](docs/deploy.md) has the steps.
+The app runs on Laravel Cloud, which builds it and gives it a MySQL database.
+[docs/deploy.md](docs/deploy.md) has the steps. Here it uses SQLite, so the tests on GitHub
+run on both.
 
 ## Go or no-go
 
