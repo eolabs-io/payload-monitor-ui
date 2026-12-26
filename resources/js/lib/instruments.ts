@@ -1,6 +1,6 @@
 import { NETWORKS, assembliesFor, problemName, tagsOf } from './device';
 import type { Status } from './device';
-import { formatValue, valueOf } from './readings';
+import { valueOf } from './readings';
 import type { Reading } from './readings';
 import { ago } from './time';
 
@@ -17,11 +17,17 @@ export interface Dial {
 }
 
 export interface LightBand {
-    name: string;
-    label: string;
-    value: string;
-    /** The value as a part of the band's highest today, from 0 to 1. */
-    share: number | null;
+    /** The wavelength it sees best. */
+    nm: number;
+    value: number | null;
+    /** Its highest value today. */
+    high: number | null;
+}
+
+export interface Light {
+    bands: LightBand[];
+    /** All visible light together, and that as a part of its highest today, from 0 to 1. */
+    clear: { value: number | null; share: number | null };
 }
 
 export interface Check {
@@ -76,18 +82,21 @@ function total(values: (number | null)[]): number | null {
 
 const shareOf = (part: number, whole: number) => Math.min(Math.max(part / whole, 0), 1);
 
-export function lightBands(latest: Reading | null, dayHighs: Record<string, number>): LightBand[] {
-    return MEASUREMENTS.filter(({ tag }) => tag === 'AT-109').map(({ name, label, decimals }) => {
-        const value = valueOf(latest, name);
-        const high = dayHighs[name] ?? 0;
+const CLEAR = 'AT-109_clear_counts';
+const BANDS = MEASUREMENTS.filter(({ tag, name }) => tag === 'AT-109' && name !== CLEAR);
 
-        return {
-            name,
-            label,
-            value: formatValue(value, decimals),
-            share: value === null || high <= 0 ? null : shareOf(value, high),
-        };
-    });
+export function lightOf(latest: Reading | null, dayHighs: Record<string, number>): Light {
+    const value = valueOf(latest, CLEAR);
+    const high = dayHighs[CLEAR];
+
+    return {
+        bands: BANDS.map(({ name, label }) => ({
+            nm: Number.parseInt(label),
+            value: valueOf(latest, name),
+            high: dayHighs[name] ?? null,
+        })),
+        clear: { value, share: value !== null && high > 0 ? shareOf(value, high) : null },
+    };
 }
 
 export function checksFor(status: Status | null): Check[] {

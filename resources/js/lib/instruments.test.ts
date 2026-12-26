@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { Status } from './device';
-import { checksFor, dialsFor, lightBands, troubledAssemblies } from './instruments';
+import { checksFor, dialsFor, lightOf, troubledAssemblies } from './instruments';
 
 const base = { id: 'SF1-8f3a21c4-1', utc_ms: 1 };
 const status: Status = {
@@ -60,21 +60,26 @@ describe('dialsFor', () => {
     });
 });
 
-describe('lightBands', () => {
-    it('compares each band with its own highest value of the day', () => {
-        const bands = lightBands({ ...base, 'AT-109_407nm_counts': 300 }, { 'AT-109_407nm_counts': 400 });
-        expect(bands).toHaveLength(13);
-        expect(bands[0]).toEqual({ name: 'AT-109_407nm_counts', label: '407 nm', value: '300.0', share: 0.75 });
-        expect(bands[12]).toMatchObject({ label: 'Clear', value: '–', share: null });
+describe('lightOf', () => {
+    const reading = { ...base, 'AT-109_407nm_counts': 300, 'AT-109_clear_counts': 1500 };
+
+    it('puts each band at its wavelength, with its highest value of the day', () => {
+        const { bands } = lightOf(reading, { 'AT-109_407nm_counts': 400, 'AT-109_424nm_counts': 0 });
+        expect(bands.map(({ nm }) => nm)).toEqual([407, 424, 450, 473, 516, 546, 560, 596, 636, 687, 748, 855]);
+        expect(bands[0]).toEqual({ nm: 407, value: 300, high: 400 });
+        expect(bands[1]).toEqual({ nm: 424, value: null, high: 0 });
+        expect(bands[2]).toEqual({ nm: 450, value: null, high: null });
     });
 
-    it('has nothing to compare with when the day has no light', () => {
-        const share = (value: number, highs: Record<string, number>) =>
-            lightBands({ ...base, 'AT-109_407nm_counts': value }, highs)[0].share;
-        expect(share(300, {})).toBeNull();
-        expect(share(0, { 'AT-109_407nm_counts': 0 })).toBeNull();
-        expect(share(0.25, { 'AT-109_407nm_counts': 0.5 })).toBe(0.5);
-        expect(share(500, { 'AT-109_407nm_counts': 400 })).toBe(1);
+    it('keeps clear light apart, as a share of its own highest value', () => {
+        const share = (high?: number) =>
+            lightOf(reading, high === undefined ? {} : { 'AT-109_clear_counts': high }).clear;
+        expect(share(2000)).toEqual({ value: 1500, share: 0.75 });
+        expect(share(0.5)).toEqual({ value: 1500, share: 1 });
+        expect(share(1000)).toEqual({ value: 1500, share: 1 });
+        expect(share()).toEqual({ value: 1500, share: null });
+        expect(share(0)).toEqual({ value: 1500, share: null });
+        expect(lightOf(null, { 'AT-109_clear_counts': 5 }).clear).toEqual({ value: null, share: null });
     });
 });
 

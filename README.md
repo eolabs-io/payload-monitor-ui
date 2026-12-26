@@ -76,8 +76,9 @@ the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
   period, not an average. Short peaks can be missing from longer periods.
 - The dials on `/instruments` run over what each sensor can measure. They are not limits
   for the payload; there are none yet.
-- The light bars compare each band with its highest value among those 300 or so readings
-  of the last 24 hours.
+- The light spectrum's dashed line is each band's highest value among those 300 or so
+  readings of the last 24 hours. The sensor sees some bands better than others and nothing
+  corrects for that, so the shape is not the true colour balance.
 - A reading with an unknown name gets a chart of its own, so new firmware
   works before this app knows the instrument.
 

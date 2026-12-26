@@ -5,6 +5,12 @@ export interface Point {
     y: number | null;
 }
 
+/** A point whose value is not missing. */
+export interface Known {
+    x: number;
+    y: number;
+}
+
 const ROUND_STEPS = [1, 2, 5, 10];
 const INTERVALS = 3;
 
@@ -31,7 +37,7 @@ export function decimalsOf(step: number): number {
 
 /** An SVG path through the points, broken where a value is missing or readings stopped for a while. */
 export function linePath(points: Point[]): string {
-    const runs: { x: number; y: number }[][] = [];
+    const runs: Known[][] = [];
 
     points.forEach(({ x, y }, index) => {
         if (y === null) {
@@ -54,13 +60,48 @@ function isGap(points: Point[], index: number): boolean {
     return usual > 0 && distance(index) > 3 * usual;
 }
 
-function runPath(run: { x: number; y: number }[]): string {
-    const path = `M${run.map(({ x, y }) => `${round(x)} ${round(y)}`).join('L')}`;
+function runPath(run: Known[]): string {
+    const path = `M${run.map(pair).join('L')}`;
 
     return run.length === 1 ? `${path}h0` : path;
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
+const pair = ({ x, y }: Known) => `${round(x)} ${round(y)}`;
+
+/** A smooth SVG path through every point, from left to right, that never goes beyond two neighbours between them. */
+export function smoothPath(points: Known[]): string {
+    if (points.length === 0) {
+        return '';
+    }
+    const steps = points.slice(1).map((to, i) => slopeOf(points[i], to));
+    const slopes = points.map((_, i) => gentler(steps[i - 1] ?? steps[i], steps[i] ?? steps[i - 1]));
+    const curves = points.slice(1).map((to, i) => {
+        const from = points[i];
+        const third = (to.x - from.x) / 3;
+        const controls = [
+            { x: from.x + third, y: from.y + slopes[i] * third },
+            { x: to.x - third, y: to.y - slopes[i + 1] * third },
+        ];
+
+        return `C${[...controls, to].map(pair).join(' ')}`;
+    });
+
+    return `M${pair(points[0])}${curves.join('')}`;
+}
+
+const slopeOf = (from: Known, to: Known) => (to.y - from.y) / (to.x - from.x);
+
+/** Between two slopes, closer to the flatter one: level where they point in different directions. */
+const gentler = (a: number, b: number) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b));
+
+/** The positions, from left to right, that are at least `gap` after the one kept before. */
+export function spaced(positions: number[], gap: number): number[] {
+    return positions.reduce<number[]>(
+        (kept, x) => (kept.length === 0 || x - kept[kept.length - 1] >= gap ? [...kept, x] : kept),
+        [],
+    );
+}
 
 export function nearest(readings: Reading[], utcMs: number): Reading | undefined {
     let best: Reading | undefined;

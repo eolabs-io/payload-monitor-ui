@@ -7,10 +7,10 @@ import Checks from '../components/Checks';
 import Choices from '../components/Choices';
 import DialCard from '../components/DialCard';
 import Header from '../components/Header';
-import LightBars from '../components/LightBars';
+import Spectrum from '../components/Spectrum';
 import { STATES, factsOf, problemName } from '../lib/device';
 import type { Status } from '../lib/device';
-import { checksFor, dialsFor, lightBands, troubledAssemblies } from '../lib/instruments';
+import { checksFor, dialsFor, lightOf, troubledAssemblies } from '../lib/instruments';
 import type { Dial } from '../lib/instruments';
 import { formatValue, valueOf } from '../lib/readings';
 import type { Reading } from '../lib/readings';
@@ -77,18 +77,9 @@ export default function Instruments({ user, devices, device, now_ms, status, lat
                             </Side>
                         </div>
                     </div>
-
-                    <section className="lg:col-span-2">
-                        <h2 className="font-semibold">
-                            Light <span className="font-normal text-muted">counts</span>
-                        </h2>
-                        <p className="mt-0.5 mb-3 text-xs text-muted">
-                            Each bar compares a band with its own highest value in the last 24 hours, not with other
-                            bands. Short peaks may be missed.
-                        </p>
-                        <LightBars bands={lightBands(latest, day_highs)} />
-                    </section>
                 </div>
+
+                <Spectrum light={lightOf(latest, day_highs)} />
 
                 {device === null ? (
                     <p className="card">No board has sent anything yet. Values appear here when one does.</p>
