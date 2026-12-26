@@ -1,1 +1,6 @@
 include = [{ path = "config.local.toml", optional = true }]
+
+[env]
+# laravel-rust 0.5.0 can hand a test the database that the one before is still closing, and SQLite
+# then answers "database is locked". One test at a time does not meet it.
+RUST_TEST_THREADS = "1"
