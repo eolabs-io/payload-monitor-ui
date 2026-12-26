@@ -58,6 +58,11 @@ on, anyone who can reach it can see every reading and command. It speaks
 plain HTTP: before it goes on the internet, put HTTPS in front of it, or anyone on
 the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 
+## Deploying
+
+GitHub builds the program and the assets, and Laravel Forge puts them live, so the server
+never compiles anything. [docs/deploy.md](docs/deploy.md) has the steps.
+
 ## Go or no-go
 
 A board is GO only if it calls on time, its latest reading is recent, it reports no
