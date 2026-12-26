@@ -5,8 +5,7 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
 (beta), Inertia, React and SQLite.
 
 - **Boards** send readings to `/v1/samples` and collect commands. The contract is
-  `docs/api.md` in the firmware; this replaces its test server,
-  `server/payload_monitor_server.py`, on the same port with the same messages.
+  `docs/api.md` in the firmware.
 - **People** need no account to look; only sending a command needs a login. They
   first see the overview at `/`: where the device rides, its
   parts and their latest values. `/instruments` shows the latest values as dials, with
@@ -64,7 +63,7 @@ the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 - `src/actions/uploads.rs`: saves an upload and picks the commands to send back
 - `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
 - `resources/js/lib/`: chart arithmetic and the list of instruments
-- `tests/api/`: the contract, ported from the firmware's `test_server.py`
+- `tests/api/`: the contract with the boards
 - `tests/web/`: what people can do
 
 ## Good to know

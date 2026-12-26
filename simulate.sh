@@ -12,7 +12,7 @@ board="$build/simulated_board"
 mkdir -p "$build"
 cc -std=c99 -w -DCJSON_NESTING_LIMIT=8 -c "$cjson/cJSON.c" -o "$build/cJSON.o"
 # $cxx is a command with its options, so it must be split.
-find "$app/app/core" -name '*.cpp' -exec $cxx -I"$app/app" -I"$cjson" "$app/server/simulated_board.cpp" \
+find "$app/app/core" -name '*.cpp' -exec $cxx -I"$app/app" -I"$cjson" "$app/simulator/simulated_board.cpp" \
     "$build/cJSON.o" -o "$board" {} +
 
 # Herd picks the port, so ask which one the app is listening on.
@@ -23,4 +23,4 @@ if [ -z "$port" ]; then
 fi
 PAYLOAD_MONITOR_DEVICE_KEY=$(grep '^PAYLOAD_MONITOR_DEVICE_KEY=' "$here/.env" | cut -d= -f2- | tr -d '"')
 export PAYLOAD_MONITOR_DEVICE_KEY
-exec python3 "$app/server/simulate.py" "$board" "http://127.0.0.1:$port"
+exec python3 "$app/simulator/simulate.py" "$board" "http://127.0.0.1:$port"
