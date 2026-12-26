@@ -9,10 +9,10 @@ interface Props {
 const PAGES = [
     { id: 'overview', label: 'Overview', path: '/' },
     { id: 'instruments', label: 'Instruments', path: '/instruments' },
-    { id: 'readiness', label: 'Go / no-go', path: '/readiness' },
     { id: 'readings', label: 'Readings', path: '/readings' },
     { id: 'commands', label: 'Commands', path: '/commands' },
     { id: 'design', label: 'Design', path: '/design' },
+    { id: 'readiness', label: 'Go / no-go', path: '/readiness' },
 ];
 
 export default function Header({ user, device, current }: Props) {
