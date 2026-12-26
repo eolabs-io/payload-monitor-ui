@@ -70,3 +70,76 @@ jobs:
 
             - name: Build assets
               run: npm run build
+
+    # What the server downloads, so that it never compiles anything. See docs/deploy.md.
+    package:
+        name: Package
+        # Its system library must not be newer than the server's.
+        runs-on: ubuntu-24.04
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@1.101.0
+
+            - uses: Swatinem/rust-cache@v2
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Build the program
+              run: cargo build --release --locked
+
+            - name: Build the assets
+              run: npm ci && npm run build
+
+            - name: Pack
+              run: deploy/package.sh "$GITHUB_SHA" package
+
+            - name: Rehearse a deploy
+              run: deploy/test_prepare_release.sh package
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: package
+                  path: package
+                  retention-days: 7
+
+    release:
+        name: Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        needs: [rust, frontend, package]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+            DEPLOY_HOOK: ${{ secrets.FORGE_DEPLOY_HOOK }}
+        steps:
+            - uses: actions/download-artifact@v8
+              with:
+                  name: package
+                  path: package
+
+            - name: Publish the build
+              run: |
+                  tag="build-$GITHUB_SHA"
+                  if gh release view "$tag" >/dev/null 2>&1; then
+                      echo "Already published"
+                  else
+                      gh release create "$tag" package/* --target "$GITHUB_SHA" --latest \
+                          --title "Build ${GITHUB_SHA:0:7}" --notes "For the server; see docs/deploy.md."
+                  fi
+
+            - name: Ask Forge to deploy it
+              if: env.DEPLOY_HOOK != ''
+              run: |
+                  curl --fail --silent --show-error --output /dev/null --get "$DEPLOY_HOOK" \
+                      --data-urlencode "forge_deploy_commit=$GITHUB_SHA" \
+                      --data-urlencode "commit=$GITHUB_SHA"
