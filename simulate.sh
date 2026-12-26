@@ -5,7 +5,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 app="${PAYLOAD_MONITOR_FIRMWARE:-$here/../nxp/payload-monitor}"
 . "$app/scripts/sdk.sh"
-. "$app/scripts/mac.sh"
+. "$app/scripts/compiler.sh"
 cjson="$MCUXSDK/middleware/cjson"
 build="$here/target/simulator"
 board="$build/simulated_board"
