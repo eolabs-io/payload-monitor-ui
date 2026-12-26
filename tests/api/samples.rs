@@ -32,6 +32,17 @@ async fn saves_each_reading_once_but_counts_it_as_saved(app: Application) {
     assert_eq!(list(&app, "/v1/samples").await, [sample(3), sample(2), sample(1)]);
 }
 
+/// Some databases take these two names for the same one.
+#[laravel::test]
+async fn names_differ_by_their_case(app: Application) {
+    let small = with(&sample(1), json!({ "id": format!("sf1-{BOOT}-1") }));
+    send(&app, upload(vec![sample(1)])).await;
+    send(&app, with(&upload(vec![small.clone()]), json!({ "device": "sf1" }))).await;
+
+    assert_eq!(list(&app, "/v1/samples").await, [small, sample(1)]);
+    assert_eq!(list(&app, "/v1/status").await.len(), 2);
+}
+
 #[laravel::test]
 async fn accepts_a_request_without_readings(app: Application) {
     app.post("/v1/samples")

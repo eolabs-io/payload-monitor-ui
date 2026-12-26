@@ -80,7 +80,7 @@ pub(super) async fn readings_between(device: Option<&str>, from_ms: i64, to_ms: 
         "SELECT reading FROM samples WHERE id IN (
             SELECT MAX(id) FROM samples
             WHERE device = {device} AND utc_ms BETWEEN {from_ms} AND {to_ms}
-            GROUP BY utc_ms / {part_ms}
+            GROUP BY utc_ms - utc_ms % {part_ms}
         ) ORDER BY utc_ms"
     )
     .select_as::<Value>()

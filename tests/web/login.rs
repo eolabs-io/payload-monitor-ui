@@ -59,32 +59,35 @@ async fn guessing_is_slowed_down(app: Application) -> laravel::Result<()> {
 }
 
 /// The proxy says that people came by HTTPS, though it passes requests on by HTTP.
-async fn only_a_proxy_on_this_computer_is_believed(app: Application) {
-    let request = |ip: [u8; 4]| app.post("/logout").with_ip(ip).header("x-forwarded-proto", "https");
-
-    let trusted = request([127, 0, 0, 1]).await;
-    assert!(trusted.header("location").unwrap().starts_with("https://"));
-
-    let stranger = request([203, 0, 113, 9]).await;
-    assert!(stranger.header("location").unwrap().starts_with("http://"));
+async fn scheme_told_by_a_proxy_at(app: &Application, ip: [u8; 4]) -> String {
+    let reply = app
+        .post("/logout")
+        .with_ip(ip)
+        .header("x-forwarded-proto", "https")
+        .await;
+    let (scheme, _) = reply.header("location").unwrap().split_once("://").unwrap();
+    scheme.to_owned()
 }
 
 #[laravel::test]
-async fn redirects_stay_on_https_behind_herd(app: Application) {
-    only_a_proxy_on_this_computer_is_believed(app).await;
+async fn here_only_a_proxy_on_this_computer_is_believed(app: Application) {
+    assert_eq!(scheme_told_by_a_proxy_at(&app, [127, 0, 0, 1]).await, "https");
+    assert_eq!(scheme_told_by_a_proxy_at(&app, [203, 0, 113, 9]).await, "http");
 }
 
-fn on_a_server() -> Application {
+fn on_laravel_cloud() -> Application {
     app::testing::without_database()
         .with_env("APP_ENV", "production")
-        // The test's requests take their scheme from here; Nginx passes them on by HTTP.
+        .with_env("LARAVEL_CLOUD", "1")
+        // The test's requests take their scheme from here; Cloud passes them on by HTTP.
         .with_env("APP_URL", "http://payload.example")
         .create()
 }
 
-#[laravel::test(app = on_a_server)]
-async fn redirects_stay_on_https_behind_nginx(app: Application) {
-    only_a_proxy_on_this_computer_is_believed(app).await;
+/// Its proxies have no fixed address.
+#[laravel::test(app = on_laravel_cloud)]
+async fn on_laravel_cloud_its_proxy_is_believed(app: Application) {
+    assert_eq!(scheme_told_by_a_proxy_at(&app, [10, 1, 2, 3]).await, "https");
 }
 
 #[laravel::test]
