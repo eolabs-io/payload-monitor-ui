@@ -44,13 +44,23 @@ const DEVICE = assembliesFor(null).map(({ id }, index, { length }) => ({
 }));
 const [FIRST, LAST] = [DEVICE[0], DEVICE[DEVICE.length - 1]];
 
-export default function Capsule() {
+interface Props {
+    /** The assemblies to mark because they have a problem. */
+    troubled?: string[];
+    /** Whether to name the parts of the capsule. */
+    named?: boolean;
+}
+
+export default function Capsule({ troubled = [], named = true }: Props) {
+    const inkOf = (id: string, usual: string) => (troubled.includes(id) ? 'var(--critical)' : usual);
+    const marked = troubled.length === 0 ? '' : ` Marked because of a problem: ${troubled.join(', ')}.`;
+
     return (
         <svg
-            viewBox="0 0 500 420"
+            viewBox={named ? '0 0 500 420' : '0 0 390 420'}
             className="block w-full text-[14px]"
             role="img"
-            aria-label={`The capsule opened up. A thin round top plate is above, a wide bowl-shaped heat shield below, and the box-shaped payload volume between them. The device's ${DEVICE.length} parts sit in that box.`}
+            aria-label={`The capsule opened up. A thin round top plate is above, a wide bowl-shaped heat shield below, and the box-shaped payload volume between them. The device's ${DEVICE.length} parts sit in that box.${marked}`}
         >
             <g stroke="var(--muted)" strokeWidth={1.2} strokeLinejoin="round">
                 <path d="M15 290L8 346C8 385 100 408 195 408S382 385 382 346L375 290Z" fill="var(--grid)" />
@@ -69,33 +79,47 @@ export default function Capsule() {
             <g stroke="var(--series-1)" strokeWidth={2} strokeLinejoin="round">
                 <path d={`M${project([FIRST.x, 0, 0], VOLUME.level)}L${project([LAST.x, 0, 0], VOLUME.level)}`} />
                 {DEVICE.map(({ id, x }) => (
-                    <path key={id} d={slab([x, 0, 0], 0.32, 0.62, VOLUME.level)} fill="var(--surface)" />
+                    <path
+                        key={id}
+                        d={slab([x, 0, 0], 0.32, 0.62, VOLUME.level)}
+                        fill="var(--surface)"
+                        stroke={inkOf(id, 'var(--series-1)')}
+                    />
                 ))}
             </g>
             {DEVICE.map(({ id, x }) => {
                 const [left, top] = project([x, 0, 0], VOLUME.level).split(' ').map(Number);
 
                 return (
-                    <text key={id} x={left} y={top + 5} textAnchor="middle" fill="var(--ink)" fontWeight={600}>
+                    <text
+                        key={id}
+                        x={left}
+                        y={top + 5}
+                        textAnchor="middle"
+                        fill={inkOf(id, 'var(--ink)')}
+                        fontWeight={600}
+                    >
                         {id}
                     </text>
                 );
             })}
 
-            <g fill="var(--muted)">
-                <text x={392} y={70}>
-                    Top plate
-                </text>
-                <text x={392} y={206}>
-                    <tspan>Payload</tspan>
-                    <tspan x={392} dy={18}>
-                        volume
-                    </tspan>
-                </text>
-                <text x={392} y={326}>
-                    Heat shield
-                </text>
-            </g>
+            {named && (
+                <g fill="var(--muted)">
+                    <text x={392} y={70}>
+                        Top plate
+                    </text>
+                    <text x={392} y={206}>
+                        <tspan>Payload</tspan>
+                        <tspan x={392} dy={18}>
+                            volume
+                        </tspan>
+                    </text>
+                    <text x={392} y={326}>
+                        Heat shield
+                    </text>
+                </g>
+            )}
         </svg>
     );
 }

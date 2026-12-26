@@ -4,6 +4,7 @@ mod dashboard;
 mod design;
 mod device_commands;
 mod guests;
+mod instruments;
 mod login;
 mod overview;
 mod users;

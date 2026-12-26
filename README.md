@@ -9,8 +9,9 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
   `server/payload_monitor_server.py`, on the same port with the same messages.
 - **People** need no account to look; only sending a command needs a login. They
   first see the overview at `/`: where the device rides, its
-  parts and their latest values. `/readings` has charts and a table for four time
-  ranges. `/commands` sends a board commands and lists the latest ones. These three
+  parts and their latest values. `/instruments` shows the latest values as dials, with
+  what works and what does not. `/readings` has charts and a table for four time
+  ranges. `/commands` sends a board commands and lists the latest ones. These four
   refresh every 5 seconds. `/design` explains how the device is made, starting from
   the firmware's `docs/TAGS.md` and `docs/legend.svg`; update it when they change.
 
@@ -73,6 +74,10 @@ the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
 - A board is offline once it has missed three calls, and at least 30 seconds.
 - Charts show at most about 300 readings: the last one in each equal part of the
   period, not an average. Short peaks can be missing from longer periods.
+- The dials on `/instruments` run over what each sensor can measure. They are not limits
+  for the payload; there are none yet.
+- The light bars compare each band with its highest value among those 300 or so readings
+  of the last 24 hours.
 - A reading with an unknown name gets a chart of its own, so new firmware
   works before this app knows the instrument.
 

@@ -3,11 +3,12 @@ import { Link } from '@inertiajs/react';
 interface Props {
     user: { name: string } | null;
     device: string | null;
-    current: 'overview' | 'readings' | 'commands' | 'design';
+    current: 'overview' | 'instruments' | 'readings' | 'commands' | 'design';
 }
 
 const PAGES = [
     { id: 'overview', label: 'Overview', path: '/' },
+    { id: 'instruments', label: 'Instruments', path: '/instruments' },
     { id: 'readings', label: 'Readings', path: '/readings' },
     { id: 'commands', label: 'Commands', path: '/commands' },
     { id: 'design', label: 'Design', path: '/design' },
@@ -20,7 +21,7 @@ export default function Header({ user, device, current }: Props) {
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <div className="flex flex-wrap items-baseline gap-x-6">
                 <span className="text-xl font-semibold">Payload Monitor</span>
-                <nav className="flex gap-4 text-sm" aria-label="Pages">
+                <nav className="flex flex-wrap gap-x-4 text-sm" aria-label="Pages">
                     {PAGES.map((page) => (
                         <Link
                             key={page.id}

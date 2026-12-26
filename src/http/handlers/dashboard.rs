@@ -21,7 +21,7 @@ pub enum Range {
 }
 
 impl Range {
-    fn length_ms(self) -> i64 {
+    pub(super) fn length_ms(self) -> i64 {
         let minutes = match self {
             Self::FiveMinutes => 5,
             Self::Hour => 60,
@@ -73,7 +73,7 @@ pub(super) async fn latest_reading(device: Option<&str>) -> laravel::Result<Opti
 }
 
 /// Readings spread evenly over a period, oldest first: the last to arrive in each of its equal parts.
-async fn readings_between(device: Option<&str>, from_ms: i64, to_ms: i64) -> laravel::Result<Vec<Value>> {
+pub(super) async fn readings_between(device: Option<&str>, from_ms: i64, to_ms: i64) -> laravel::Result<Vec<Value>> {
     let part_ms = (to_ms - from_ms) / READINGS_SHOWN;
 
     db::query!(

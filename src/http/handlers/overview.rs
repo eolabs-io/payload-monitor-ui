@@ -26,7 +26,7 @@ pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
     ))
 }
 
-async fn latest_status(device: Option<&str>) -> laravel::Result<Option<Value>> {
+pub(super) async fn latest_status(device: Option<&str>) -> laravel::Result<Option<Value>> {
     let device = Device::query()
         .filter(Device::name.eq(device.unwrap_or_default()))
         .first()
