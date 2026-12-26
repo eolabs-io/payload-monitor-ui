@@ -1,23 +1,25 @@
 # Deploying to Laravel Cloud
 
 Laravel Cloud builds the app from `main`, updates the database and swaps in the new
-version. GitHub first runs all tests, on SQLite and on MySQL, but Cloud does not wait for
-them unless it is told to.
+version. It does so on every push. GitHub runs all tests, on SQLite and on MySQL, at the same
+time, but Cloud does not wait for them.
+
+Laravel's own guide: <https://laravel.com/cloud/docs/deploy-guides/laravel-rust>.
 
 ## Set it up once
 
 **1. Database.** Attach a MySQL database to the environment. Cloud passes its address to
 the app by itself. Do not set `DATABASE_URL` or `DB_CONNECTION`.
 
-**2. Build commands**
+**2. Build commands**, which Cloud normally fills in by itself:
 
-    npm ci
+    npm ci --audit false
     npm run build
     cargo build --release
 
 **3. Deploy command**
 
-    payload-monitor-ui migrate --force
+    /var/www/bin/payload-monitor-ui migrate --force
 
 **4. Environment variables.** The app does not start without the first two, which must
 differ. Make each with `openssl rand -hex 32`:
@@ -27,14 +29,16 @@ differ. Make each with `openssl rand -hex 32`:
     SESSION_DRIVER=database
     CACHE_STORE=database
 
-Check that `APP_ENV` is `production`, `APP_DEBUG` is `false`, and `APP_URL` is the address
-people open: the app answers to no other. Cloud makes the `APP_KEY`.
+Cloud sets `APP_ENV`, `APP_DEBUG`, `APP_URL` and `APP_KEY`; leave them out, along with
+`SERVER_HOST` and `SERVER_PORT`. The app answers only to the address in `APP_URL`. Changed
+variables count from the next deploy.
 
 **5. Deploy**, then open `/up` on the site's address. It must answer.
 
-**6. Your account.** There is no public sign-up. Run this as a command in the environment:
+**6. Your account.** There is no public sign-up. In the environment's Commands tab, choose
+"Open console" and run:
 
-    payload-monitor-ui user:create
+    /var/www/bin/payload-monitor-ui user:create
 
 **7. The board.** Set its server address to `https://your-domain` and its key to the
 device key from step 4.
