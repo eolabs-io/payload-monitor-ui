@@ -1,34 +1,19 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 
-export interface Command {
-    id: string;
-    device: string;
-    status: 'waiting' | 'done' | 'rejected';
-    set_sample_interval_s?: number;
-    set_send_interval_s?: number;
-    sample_now?: boolean;
-}
-
-const STATUS = { waiting: '◷ Waiting', done: '✓ Done', rejected: '✕ Rejected' };
-
-function describe(command: Command): string {
-    return [
-        command.set_sample_interval_s !== undefined && `sample every ${command.set_sample_interval_s} s`,
-        command.set_send_interval_s !== undefined && `send every ${command.set_send_interval_s} s`,
-        command.sample_now && 'sample now',
-    ]
-        .filter(Boolean)
-        .join(', ');
-}
+import { describe, firmwareInWords, outcome } from '../lib/commands';
+import type { Command, Firmware } from '../lib/commands';
 
 interface Props {
     device: string;
     commands: Command[];
+    firmware: Firmware | null;
+    /** Versions newer than that, newest first. */
+    releases: string[];
     /** The server refuses commands from anyone who is not logged in. */
     canSend: boolean;
 }
 
-export default function Commands({ device, commands, canSend }: Props) {
+export default function Commands({ device, commands, firmware, releases, canSend }: Props) {
     const { toast } = usePage().flash;
 
     return (
@@ -54,6 +39,28 @@ export default function Commands({ device, commands, canSend }: Props) {
                             Take one extra sample now
                         </label>
                         <ErrorText text={errors.sample_now} />
+                        <div>
+                            <label className="flex items-center gap-2">
+                                <span className="w-28">Update to</span>
+                                <select
+                                    name="update_firmware"
+                                    className="field max-w-32"
+                                    disabled={releases.length === 0}
+                                    aria-describedby="firmware"
+                                    aria-invalid={errors.update_firmware !== undefined}
+                                >
+                                    <option value="">no change</option>
+                                    {releases.map((version) => (
+                                        <option key={version}>{version}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <p id="firmware" className="mt-1 text-sm text-muted">
+                                {firmwareInWords(firmware)}
+                                {firmware !== null && releases.length === 0 && ' There is nothing newer.'}
+                            </p>
+                            <ErrorText text={errors.update_firmware} />
+                        </div>
                         <div>
                             <button
                                 className="button disabled:cursor-not-allowed"
@@ -83,7 +90,7 @@ export default function Commands({ device, commands, canSend }: Props) {
                     {commands.map((command) => (
                         <li key={command.id} className="flex justify-between gap-4 py-2 text-sm">
                             <span className="first-letter:uppercase">{describe(command)}</span>
-                            <span className="shrink-0 text-muted">{STATUS[command.status]}</span>
+                            <span className="text-right text-muted">{outcome(command)}</span>
                         </li>
                     ))}
                 </ul>

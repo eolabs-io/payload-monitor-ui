@@ -2,8 +2,8 @@ import { Head } from '@inertiajs/react';
 
 import Choices from '../components/Choices';
 import CommandPanel from '../components/Commands';
-import type { Command } from '../components/Commands';
 import Header from '../components/Header';
+import type { Command, Firmware } from '../lib/commands';
 import { ago } from '../lib/time';
 import { useLiveUpdates } from '../lib/updates';
 
@@ -13,9 +13,11 @@ interface Props {
     device: string | null;
     now_ms: number;
     commands: Command[];
+    firmware: Firmware | null;
+    releases: string[];
 }
 
-export default function Commands({ user, devices, device, now_ms, commands }: Props) {
+export default function Commands({ user, devices, device, now_ms, commands, firmware, releases }: Props) {
     const lastSeen = devices.find((candidate) => candidate.name === device)?.last_seen_ms;
     useLiveUpdates(device);
 
@@ -42,7 +44,14 @@ export default function Commands({ user, devices, device, now_ms, commands }: Pr
                             {lastSeen !== undefined && ` · last heard from ${ago(now_ms - lastSeen)}`}
                         </p>
                     </div>
-                    <CommandPanel key={device} device={device} commands={commands} canSend={user !== null} />
+                    <CommandPanel
+                        key={device}
+                        device={device}
+                        commands={commands}
+                        firmware={firmware}
+                        releases={releases}
+                        canSend={user !== null}
+                    />
                 </main>
             )}
         </div>
