@@ -22,7 +22,7 @@ interface Props {
 const OFFERS = [
     { name: 'Sampling', value: 'Configurable, every 1 s by default' },
     { name: 'Storage', value: 'HTTPS API, with microSD as backup' },
-    { name: 'Time', value: 'UTC, within 50 ms at each sync' },
+    { name: 'Firmware', value: 'Signed updates over the air (OTA)' },
     { name: 'Network', value: 'Wired Ethernet' },
     { name: 'Health', value: 'Monitors itself and reports faults' },
     { name: 'Expandable', value: 'Add sensors on the shared I2C bus' },
