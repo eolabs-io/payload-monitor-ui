@@ -1,12 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 
-import AssemblyCard from '../components/AssemblyCard';
-import BoardStatus from '../components/BoardStatus';
+import BoardMap from '../components/BoardMap';
 import Capsule from '../components/Capsule';
 import Choices from '../components/Choices';
 import Header from '../components/Header';
 import NewTabLink from '../components/NewTabLink';
-import { assembliesFor } from '../lib/device';
 import type { Status } from '../lib/device';
 import type { Reading } from '../lib/readings';
 import { ago } from '../lib/time';
@@ -92,13 +90,7 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                             </Link>
                         )}
                     </div>
-                    <div className="grid gap-4 md:grid-cols-2">
-                        {assembliesFor(latest).map((assembly) => (
-                            <AssemblyCard key={assembly.id} assembly={assembly} latest={latest}>
-                                {assembly.id === 'A1' && status && <BoardStatus status={status} />}
-                            </AssemblyCard>
-                        ))}
-                    </div>
+                    <BoardMap device={device} status={status} latest={latest} />
                 </section>
 
                 <p className="max-w-3xl pb-8 text-xs text-muted">

@@ -25,8 +25,6 @@ const COLORS: Record<number, string> = {
 };
 
 export default function Spectrum({ light: { bands, clear } }: { light: Light }) {
-    const measured = bands.some(({ value }) => value !== null);
-
     return (
         <figure className="card min-w-0">
             <figcaption className="flex flex-wrap items-start justify-between gap-x-8 gap-y-2">
@@ -51,16 +49,21 @@ export default function Spectrum({ light: { bands, clear } }: { light: Light }) 
                     </dd>
                 </dl>
             </figcaption>
-            {measured ? (
-                <Plot bands={bands} />
-            ) : (
-                <p className="grid h-40 place-items-center text-sm text-muted">No light in the latest reading</p>
-            )}
+            <SpectrumPlot bands={bands} />
             <p className="mt-2 text-xs text-muted">
                 Wavelength in nm; beyond about 750 is infrared, which people cannot see. The sensor is more sensitive to
                 some bands than others, so the shape is not the true color balance.
             </p>
         </figure>
+    );
+}
+
+/** The curve alone, or a line that says there is none. */
+export function SpectrumPlot({ bands }: { bands: LightBand[] }) {
+    return bands.some(({ value }) => value !== null) ? (
+        <Plot bands={bands} />
+    ) : (
+        <p className="grid h-40 place-items-center text-sm text-muted">No light in the latest reading</p>
     );
 }
 

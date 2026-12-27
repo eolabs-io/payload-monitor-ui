@@ -23,7 +23,6 @@ export interface Assembly {
     /** The wiring designator in the firmware's docs/TAGS.md. */
     id: string;
     title: string;
-    part: string;
     /** What a person needs to know to read its values. */
     note?: string;
     /** The board to buy, by maker and number. */
@@ -38,7 +37,6 @@ const ASSEMBLIES = [
     {
         id: 'A1',
         title: 'Main board',
-        part: 'NXP FRDM-RW612',
         board: 'NXP FRDM-RW612',
         url: 'https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-RW612',
         chips: [{ name: 'P3T1755', address: '0x48', tags: ['TT-101'] }],
@@ -46,7 +44,6 @@ const ASSEMBLIES = [
     {
         id: 'A2',
         title: 'Environment',
-        part: 'BME280 on SparkFun SEN-15440',
         board: 'SparkFun SEN-15440',
         url: 'https://www.sparkfun.com/products/15440',
         chips: [{ name: 'BME280', address: '0x77', tags: ['TT-102', 'PT-103', 'MT-104'] }],
@@ -54,7 +51,6 @@ const ASSEMBLIES = [
     {
         id: 'A3',
         title: 'Motion and magnetic field',
-        part: 'ISM330DHCX and MMC5983MA on SparkFun SEN-19895',
         board: 'SparkFun SEN-19895',
         url: 'https://www.sparkfun.com/products/19895',
         chips: [
@@ -65,7 +61,6 @@ const ASSEMBLIES = [
     {
         id: 'A4',
         title: 'Recorder',
-        part: 'Qwiic OpenLog, SparkFun DEV-15164',
         note: 'Saves every reading to a microSD card on the device. It measures nothing itself, so it has no live value.',
         board: 'SparkFun DEV-15164',
         url: 'https://www.sparkfun.com/products/15164',
@@ -74,7 +69,6 @@ const ASSEMBLIES = [
     {
         id: 'A5',
         title: 'Light',
-        part: 'TCS3448 on Adafruit 6525',
         note: 'Counts are not a unit of light. Compare a band with itself over time, not with other bands.',
         board: 'Adafruit 6525',
         url: 'https://www.adafruit.com/product/6525',
@@ -83,7 +77,6 @@ const ASSEMBLIES = [
     {
         id: 'A6',
         title: 'Chip power',
-        part: 'INA228 on Adafruit 5832',
         note: 'Covers the RW612 chip and its radio, not the rest of the board. Current and power are averages since the reading before.',
         board: 'Adafruit 5832',
         url: 'https://www.adafruit.com/product/5832',
@@ -114,7 +107,6 @@ export function assembliesFor(latest: Reading | null): Assembly[] {
               {
                   id: 'New',
                   title: 'Other readings',
-                  part: 'Not described here yet',
                   board: '',
                   url: '',
                   chips: [],

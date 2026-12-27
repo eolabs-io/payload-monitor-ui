@@ -55,16 +55,31 @@ const SCALES = [
 const ASSEMBLIES = assembliesFor(null);
 const MEASUREMENTS = ASSEMBLIES.flatMap(({ measurements }) => measurements);
 
+export interface Measured {
+    unit: string;
+    decimals: number;
+    value: number | null;
+    /** Whether the value is the total of several directions. */
+    isTotal: boolean;
+}
+
+/** The value of the measurement whose name starts like this, or the total if there is one for each direction. */
+export function measured(start: string, latest: Reading | null): Measured {
+    const parts = MEASUREMENTS.filter(({ name }) => name.startsWith(start));
+    const values = parts.map(({ name }) => valueOf(latest, name));
+    const [{ unit, decimals }] = parts;
+    const isTotal = parts.length > 1;
+
+    return { unit, decimals, value: isTotal ? total(values) : values[0], isTotal };
+}
+
 export function dialsFor(latest: Reading | null): Dial[] {
     return SCALES.map((scale) => {
-        const parts = MEASUREMENTS.filter(({ tag }) => tag.startsWith(scale.tag));
-        const values = parts.map(({ name }) => valueOf(latest, name));
-        const [{ unit, decimals }] = parts;
-        const value = parts.length === 1 ? values[0] : total(values);
+        const { unit, decimals, value, isTotal } = measured(scale.tag, latest);
 
         return {
             ...scale,
-            tag: parts.length === 1 ? scale.tag : `${scale.tag}, total`,
+            tag: isTotal ? `${scale.tag}, total` : scale.tag,
             unit,
             decimals,
             value,
