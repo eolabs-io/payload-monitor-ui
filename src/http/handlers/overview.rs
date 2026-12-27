@@ -12,6 +12,7 @@ pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
         devices,
         device,
         now_ms,
+        ..
     } = Boards::choose(selection.device.as_deref()).await?;
 
     Ok(inertia::render(

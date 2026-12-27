@@ -37,8 +37,8 @@ then use that address, not port 8080.
 
 | Variable | Held by | May |
 |---|---|---|
-| `PAYLOAD_MONITOR_DEVICE_KEY` | the boards | send readings, collect commands |
-| `PAYLOAD_MONITOR_ADMIN_KEY` | scripts | read readings, send commands |
+| `PAYLOAD_MONITOR_DEVICE_KEY` | the boards | send readings, collect commands, download firmware |
+| `PAYLOAD_MONITOR_ADMIN_KEY` | scripts | read readings, send commands, release firmware |
 
 The server refuses to start without them.
 
@@ -57,6 +57,28 @@ The server answers only this computer until `SERVER_HOST=0.0.0.0` is set. From t
 on, anyone who can reach it can see every reading and command. It speaks
 plain HTTP: before it goes on the internet, put HTTPS in front of it, or anyone on
 the way can read the keys. Set `APP_ENV=production` and `APP_DEBUG=false` there.
+
+## Updating the firmware
+
+1. In the firmware, raise `config/version.txt` and run `./build.sh flash_release`.
+2. Release it, with the admin key of the server it is for:
+
+       curl --fail-with-body -H "Authorization: Bearer $PAYLOAD_MONITOR_ADMIN_KEY" \
+           -H "Content-Type: application/octet-stream" \
+           --data-binary @build/update.bin https://your-domain/v1/firmware
+
+3. On `/commands`, choose a board and the version. Releasing alone updates nothing.
+
+The list there says "Updating" until the board has kept the new firmware, then "Installed",
+or "Failed" with the reason. Try a version on one board before the others. A failed update is
+never repeated by itself; send it again if you want another try.
+
+A version always means the same file, so a changed build needs a higher version. Boards only
+go up. **The file contains the Wi-Fi password and the device key.** It is kept in the
+database, so backups of that contain them too. Only the device key can download it. The boards
+check its signature, so this server cannot make them run anything else.
+
+None of this has run on a real board yet, only on the simulated one.
 
 ## Deploying
 
@@ -93,6 +115,8 @@ because its magnetic sensor is "unplugged".
 - `src/readiness.rs`: the limits, and whether a board is GO
 - `src/actions/events.rs`: the event log
 - `src/updates.rs`: tells open pages that a board has news, through `/updates`
+- `src/firmware.rs`: firmware versions, and how an update went
+- `src/actions/firmware.rs`: keeps releases, and says which board may have which
 - `src/actions/uploads.rs`: saves an upload and picks the commands to send back
 - `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
 - `resources/js/lib/`: chart arithmetic and the list of instruments
@@ -103,7 +127,8 @@ because its magnetic sensor is "unplugged".
 
 - Nothing is ever deleted. One board sampling every second adds about 86,000
   readings a day.
-- A board is offline once it has missed three calls, and at least 30 seconds.
+- A board is offline once it has missed three calls, and at least 30 seconds, or 12 minutes
+  while it updates its firmware.
 - Charts show at most about 300 readings: the last one in each equal part of the
   period, not an average. Short peaks can be missing from longer periods.
 - The dials on `/instruments` run over what each sensor can measure. They are not limits

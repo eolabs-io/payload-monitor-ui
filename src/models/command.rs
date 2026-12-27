@@ -14,6 +14,10 @@ pub enum CommandStatus {
     Waiting,
     Done,
     Rejected,
+    /// Only for an update, which goes on after the board has accepted it. It ends as one of the two below.
+    Updating,
+    Installed,
+    Failed,
 }
 
 #[model]
@@ -23,6 +27,8 @@ pub struct Command {
     pub device: String,
     pub actions: Actions,
     pub status: CommandStatus,
+    /// Why the update failed.
+    pub problem: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -63,6 +69,25 @@ impl Command {
         Ok(Self::latest_settings(waiting.iter()))
     }
 
+    /// The update that a board has accepted but not finished.
+    pub async fn updating(device: &str) -> laravel::Result<Option<Self>> {
+        Self::query()
+            .filter(Self::device.eq(device))
+            .filter(Self::status.eq(CommandStatus::Updating))
+            .first()
+            .await
+    }
+
+    pub async fn has_open_update(device: &str) -> laravel::Result<bool> {
+        let open = Self::query()
+            .filter(Self::device.eq(device))
+            .filter(Self::status.is_in([CommandStatus::Waiting, CommandStatus::Updating]))
+            .get()
+            .await?;
+
+        Ok(open.iter().any(|command| command.actions.update_firmware.is_some()))
+    }
+
     /// The command as a board receives it.
     pub fn for_board(&self) -> Value {
         merge(json!({ "id": self.command_id }), &self.actions)
@@ -70,10 +95,11 @@ impl Command {
 
     /// The command as `GET /v1/commands` lists it.
     pub fn for_listing(&self) -> Value {
-        merge(
-            json!({ "id": self.command_id, "device": self.device, "status": self.status }),
-            &self.actions,
-        )
+        let mut command = json!({ "id": self.command_id, "device": self.device, "status": self.status });
+        if let Some(problem) = &self.problem {
+            command["problem"] = json!(problem);
+        }
+        merge(command, &self.actions)
     }
 }
 

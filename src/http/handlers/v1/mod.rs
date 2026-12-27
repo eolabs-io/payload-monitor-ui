@@ -1,6 +1,7 @@
 //! What boards and scripts call. The firmware's `docs/api.md` is the contract.
 
 pub mod commands;
+pub mod firmware;
 pub mod samples;
 pub mod status;
 

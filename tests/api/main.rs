@@ -1,6 +1,7 @@
 //! The contract in the firmware's `docs/api.md`, through real HTTP requests.
 
 mod commands;
+mod firmware;
 mod keys;
 mod samples;
 mod status;

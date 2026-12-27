@@ -3,6 +3,7 @@
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
+use crate::firmware::FirmwareStatus;
 use crate::models::Device;
 
 #[laravel::query]
@@ -14,6 +15,8 @@ pub(super) struct Boards {
     pub devices: Vec<Value>,
     /// The device asked for, or else the first in the alphabet.
     pub device: Option<String>,
+    /// What that device runs, if it says so.
+    pub firmware: Option<FirmwareStatus>,
     pub now_ms: i64,
 }
 
@@ -28,6 +31,7 @@ impl Boards {
 
         Ok(Self {
             device: device.map(|device| device.name.clone()),
+            firmware: device.and_then(|device| device.firmware.clone()),
             devices: devices.iter().map(listing).collect(),
             now_ms: laravel::now().timestamp().as_millisecond(),
         })

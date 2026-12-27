@@ -1,7 +1,7 @@
 use app::models::User;
 use laravel::testing::prelude::*;
 
-use crate::{NOW_MS, receive};
+use crate::{NOW_MS, receive, receive_with_firmware, release};
 
 #[laravel::test]
 async fn queues_a_command_and_lists_it(app: Application) -> laravel::Result<()> {
@@ -58,6 +58,49 @@ async fn lists_only_the_ten_latest_commands_of_the_device_shown(app: Application
     let page = app.get("/commands?device=SF1").acting_as(&user).await.assert_inertia();
     page.has_count("commands", 10)
         .equals("commands.0.set_send_interval_s", 11);
+    Ok(())
+}
+
+#[laravel::test]
+async fn offers_only_newer_firmware_and_queues_it(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    receive(&app, "SF1", 1, 0).await;
+    app.get("/commands")
+        .await
+        .assert_inertia()
+        .equals("firmware", json!(null))
+        .has_count("releases", 0);
+
+    for version in ["0.9.0", "1.0.0", "1.9.0", "1.10.0"] {
+        release(&app, version).await;
+    }
+    receive_with_firmware(&app, "SF1", "1.0.0").await;
+    app.get("/commands")
+        .await
+        .assert_inertia()
+        .equals(
+            "firmware",
+            json!({ "version": "1.0.0", "on_trial": false, "problem": null }),
+        )
+        .equals("releases", json!(["1.10.0", "1.9.0"]));
+
+    for wrong in ["1.0.0", "1.2.0", "x"] {
+        app.post("/devices/SF1/commands")
+            .acting_as(&user)
+            .form([("update_firmware", wrong)])
+            .await
+            .assert_invalid(&["update_firmware"]);
+    }
+    app.assert_database_empty("commands").await;
+    app.post("/devices/SF1/commands")
+        .acting_as(&user)
+        .form([("update_firmware", "1.9.0"), ("set_send_interval_s", "")])
+        .await
+        .assert_redirect();
+    app.get("/commands")
+        .await
+        .assert_inertia()
+        .equals("commands.0.update_firmware.version", "1.9.0");
     Ok(())
 }
 

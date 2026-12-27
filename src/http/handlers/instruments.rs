@@ -13,6 +13,7 @@ pub async fn show(Query(selection): Query<Selection>) -> laravel::Result<Page> {
         devices,
         device,
         now_ms,
+        ..
     } = Boards::choose(selection.device.as_deref()).await?;
     let day = readings_between(device.as_deref(), now_ms - Range::Day.length_ms(), now_ms).await?;
 

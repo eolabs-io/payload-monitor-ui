@@ -6,8 +6,11 @@ use laravel::errors::Status;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::firmware::{FirmwareRelease, FirmwareStatus, Version};
+
 const MAX_INTERVAL_S: u16 = 3600;
 const MAX_SAMPLES: usize = 100;
+const MAX_PROBLEM_LENGTH: usize = 200;
 /// JSON has no infinity, but arithmetic on a number this large could reach it.
 const TOO_LARGE: f64 = 1e300;
 
@@ -15,6 +18,12 @@ const TOO_LARGE: f64 = 1e300;
 #[error("{0}")]
 #[status(400)]
 pub struct Refused(String);
+
+impl Refused {
+    pub fn new(reason: impl Into<String>) -> Self {
+        Self(reason.into())
+    }
+}
 
 type Checked<T> = Result<T, Refused>;
 
@@ -27,6 +36,8 @@ fn require(condition: bool, reason: impl Into<String>) -> Checked<()> {
 pub struct Upload {
     pub device: String,
     pub boot: String,
+    /// Boards with the first firmware do not say.
+    pub firmware: Option<FirmwareStatus>,
     /// The state of the whole board, kept exactly as it sent it.
     pub status: Value,
     pub samples: Vec<Reading>,
@@ -50,6 +61,7 @@ impl Upload {
         let id_prefix = format!("{device}-{boot}-");
 
         Ok(Self {
+            firmware: parse_firmware(&message)?,
             status: parse_status(&message)?,
             samples: parse_samples(&message, &id_prefix)?,
             done: parse_command_ids(&message, "done")?,
@@ -84,6 +96,23 @@ fn parse_boot(message: &Map<String, Value>) -> Checked<String> {
         .filter(|boot| boot.len() == 8 && boot.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')))
         .map(str::to_owned)
         .ok_or_else(|| Refused("boot must be 8 hex digits".into()))
+}
+
+fn parse_firmware(message: &Map<String, Value>) -> Checked<Option<FirmwareStatus>> {
+    message
+        .get("firmware")
+        .map(|firmware| {
+            FirmwareStatus::deserialize(firmware)
+                .ok()
+                .filter(|firmware| {
+                    firmware
+                        .problem
+                        .as_ref()
+                        .is_none_or(|text| text.len() <= MAX_PROBLEM_LENGTH)
+                })
+                .ok_or_else(|| Refused("firmware must have a version, on_trial and a problem or null".into()))
+        })
+        .transpose()
 }
 
 fn parse_status(message: &Map<String, Value>) -> Checked<Value> {
@@ -186,6 +215,8 @@ pub struct Actions {
     pub settings: Settings,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sample_now: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update_firmware: Option<FirmwareRelease>,
 }
 
 /// What a board forgets when it loses power.
@@ -207,27 +238,40 @@ impl Settings {
     }
 }
 
-/// A command from a script: which board, and what it should do.
-pub fn parse_command(body: &[u8]) -> Checked<(String, Actions)> {
+/// A command from a script: which board, what it should do, and the firmware it should update to.
+pub fn parse_command(body: &[u8]) -> Checked<(String, Actions, Option<Version>)> {
     let message = parse_object(body)?;
     let device = parse_device(&message)?;
     let mut actions = Actions::default();
+    let mut update_to = None;
 
     for (name, value) in message.iter().filter(|(name, _)| *name != "device") {
-        let accepted = match name.as_str() {
-            "set_sample_interval_s" => set_interval(&mut actions.settings.set_sample_interval_s, value),
-            "set_send_interval_s" => set_interval(&mut actions.settings.set_send_interval_s, value),
-            "sample_now" => {
-                actions.sample_now = value == &Value::Bool(true);
-                actions.sample_now
-            }
-            _ => false,
+        let accepted = if name == "update_firmware" {
+            update_to = Version::deserialize(value).ok();
+            update_to.is_some()
+        } else {
+            set_action(&mut actions, name, value)
         };
         require(accepted, format!("{name} is unknown or its value is not allowed"))?;
     }
-    require(actions != Actions::default(), "the command has no action")?;
+    require(
+        actions != Actions::default() || update_to.is_some(),
+        "the command has no action",
+    )?;
 
-    Ok((device, actions))
+    Ok((device, actions, update_to))
+}
+
+fn set_action(actions: &mut Actions, name: &str, value: &Value) -> bool {
+    match name {
+        "set_sample_interval_s" => set_interval(&mut actions.settings.set_sample_interval_s, value),
+        "set_send_interval_s" => set_interval(&mut actions.settings.set_send_interval_s, value),
+        "sample_now" => {
+            actions.sample_now = value == &Value::Bool(true);
+            actions.sample_now
+        }
+        _ => false,
+    }
 }
 
 fn set_interval(interval_s: &mut Option<u16>, value: &Value) -> bool {

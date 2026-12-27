@@ -1,6 +1,6 @@
 use laravel::db::{self, values};
 
-use super::events;
+use super::{events, firmware};
 use crate::messages::{Actions, Upload};
 use crate::models::{Command, CommandStatus, Device};
 use crate::updates;
@@ -13,10 +13,14 @@ const MAX_COMMANDS_PER_REPLY: u64 = 8;
 pub async fn save(upload: &Upload) -> laravel::Result<Vec<Command>> {
     let now_ms = laravel::now().timestamp().as_millisecond();
     db::transaction(async |_| {
+        let known = Device::query().filter(Device::name.eq(&upload.device)).first().await?;
+        let restarted = known.is_some_and(|known| known.boot != upload.boot);
+
         save_samples(upload).await?;
+        firmware::judge_update(upload, restarted).await?;
         settle_commands(&upload.device, &upload.done, CommandStatus::Done).await?;
         settle_commands(&upload.device, &upload.rejected, CommandStatus::Rejected).await?;
-        note_board(upload, now_ms).await?;
+        note_board(upload, restarted, now_ms).await?;
         events::note_crossings(upload, now_ms).await?;
         updates::announce(&upload.device).await?;
 
@@ -47,10 +51,21 @@ async fn save_samples(upload: &Upload) -> laravel::Result<()> {
 /// Records the board's answers. The first answer to a command is final.
 async fn settle_commands(device: &str, ids: &[String], status: CommandStatus) -> laravel::Result<()> {
     for id in ids {
-        Command::query()
+        let waiting = Command::query()
             .filter(Command::command_id.eq(id))
             .filter(Command::device.eq(device))
             .filter(Command::status.eq(CommandStatus::Waiting))
+            .first()
+            .await?;
+        let Some(command) = waiting else {
+            continue;
+        };
+        let status = match status {
+            CommandStatus::Done if command.actions.update_firmware.is_some() => CommandStatus::Updating,
+            status => status,
+        };
+        Command::query()
+            .filter(Command::id.eq(command.id))
             .update_values(values! { status: status })
             .await?;
     }
@@ -58,18 +73,23 @@ async fn settle_commands(device: &str, ids: &[String], status: CommandStatus) ->
 }
 
 /// Keeps the board's status. One that lost power lost its settings, so queue them again.
-async fn note_board(upload: &Upload, now_ms: i64) -> laravel::Result<()> {
-    let Upload { device, boot, .. } = upload;
-    let known = Device::query().filter(Device::name.eq(device)).first().await?;
+async fn note_board(upload: &Upload, restarted: bool, now_ms: i64) -> laravel::Result<()> {
+    let Upload {
+        device,
+        boot,
+        status,
+        firmware,
+        ..
+    } = upload;
     db::table("devices")
         .upsert(
-            values! { name: device, boot: boot, status: &upload.status, last_seen_at: laravel::now() },
+            values! { name: device, boot: boot, status: status, firmware: firmware, last_seen_at: laravel::now() },
             ["name"],
-            ["boot", "status", "last_seen_at"],
+            ["boot", "status", "firmware", "last_seen_at"],
         )
         .await?;
 
-    if known.is_some_and(|known| known.boot != *boot) {
+    if restarted {
         restore_settings(device).await?;
         events::note_restart(upload, now_ms).await?;
     }
@@ -95,7 +115,7 @@ async fn restore_settings(device: &str) -> laravel::Result<()> {
             device,
             Actions {
                 settings: wanted,
-                sample_now: false,
+                ..Actions::default()
             },
         )
         .await?;
