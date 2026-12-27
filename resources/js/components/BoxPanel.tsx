@@ -23,7 +23,6 @@ interface Props {
 /** Everything about one of the device's boards, at the side of the page. It keeps up with new readings. */
 export default function BoxPanel({ box: { assembly, title, about }, device, status, latest, onClose }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const closeButton = useRef<HTMLButtonElement>(null);
     const titleId = useId();
     const close = () => dialog.current?.close();
 
@@ -31,18 +30,19 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
     useEffect(() => {
         if (!dialog.current?.open) {
             dialog.current?.showModal();
-            // Otherwise the focus lands on a link further down and scrolls the panel to it.
-            closeButton.current?.focus();
+            // Otherwise the focus lands on a link, outlines it and scrolls the panel to it.
+            dialog.current?.focus();
         }
     }, []);
 
     return (
         <dialog
             ref={dialog}
+            tabIndex={-1}
             aria-labelledby={titleId}
             onClose={onClose}
             onClick={(event) => event.target === event.currentTarget && close()}
-            className="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(540px,calc(100%-24px))] max-w-none overflow-hidden rounded-[14px] border border-line bg-surface dark:border-axis text-ink shadow-2xl backdrop:bg-black/60"
+            className="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(540px,calc(100%-24px))] max-w-none overflow-hidden rounded-[14px] border border-line bg-surface dark:border-axis text-ink shadow-2xl outline-none! backdrop:bg-black/60"
         >
             <div className="flex h-full flex-col">
                 <header className="border-b border-grid p-6 pb-5">
@@ -58,7 +58,6 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
 
                 <footer className="flex justify-end gap-3 border-t border-grid bg-page px-6 py-4 dark:border-axis dark:bg-group text-sm">
                     <button
-                        ref={closeButton}
                         type="button"
                         onClick={close}
                         className="min-h-11 cursor-pointer rounded-md border border-axis bg-surface px-4 font-medium"
