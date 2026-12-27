@@ -23,6 +23,7 @@ interface Props {
 /** Everything about one of the device's boards, at the side of the page. It keeps up with new readings. */
 export default function BoxPanel({ box: { assembly, title, about }, device, status, latest, onClose }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
+    const closeButton = useRef<HTMLButtonElement>(null);
     const titleId = useId();
     const close = () => dialog.current?.close();
 
@@ -30,6 +31,8 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
     useEffect(() => {
         if (!dialog.current?.open) {
             dialog.current?.showModal();
+            // Otherwise the focus lands on a link further down and scrolls the panel to it.
+            closeButton.current?.focus();
         }
     }, []);
 
@@ -39,32 +42,14 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
             aria-labelledby={titleId}
             onClose={onClose}
             onClick={(event) => event.target === event.currentTarget && close()}
-            className="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(540px,calc(100%-24px))] max-w-none overflow-hidden rounded-[14px] border border-line bg-surface dark:border-axis text-ink shadow-2xl backdrop:bg-black/30"
+            className="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(540px,calc(100%-24px))] max-w-none overflow-hidden rounded-[14px] border border-line bg-surface dark:border-axis text-ink shadow-2xl backdrop:bg-black/60"
         >
             <div className="flex h-full flex-col">
-                <header className="flex items-start gap-4 border-b border-grid p-6 pb-5">
-                    <div className="min-w-0 flex-1">
-                        <h2 id={titleId} className="text-xl leading-tight font-semibold">
-                            {title}
-                        </h2>
-                        <p className="mt-1 text-sm text-muted">{about}</p>
-                    </div>
-                    <button
-                        type="button"
-                        aria-label="Close"
-                        onClick={close}
-                        className="-mt-2 -mr-3 grid size-11 shrink-0 cursor-pointer place-items-center"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            className="size-5"
-                            stroke="currentColor"
-                            strokeWidth={1.75}
-                            aria-hidden
-                        >
-                            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-                        </svg>
-                    </button>
+                <header className="border-b border-grid p-6 pb-5">
+                    <h2 id={titleId} className="text-xl leading-tight font-semibold">
+                        {title}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted">{about}</p>
                 </header>
 
                 <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-6 overflow-y-auto overscroll-contain p-6">
@@ -73,6 +58,7 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
 
                 <footer className="flex justify-end gap-3 border-t border-grid bg-page px-6 py-4 dark:border-axis dark:bg-group text-sm">
                     <button
+                        ref={closeButton}
                         type="button"
                         onClick={close}
                         className="min-h-11 cursor-pointer rounded-md border border-axis bg-surface px-4 font-medium"
