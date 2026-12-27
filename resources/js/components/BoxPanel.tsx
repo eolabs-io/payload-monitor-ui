@@ -39,7 +39,7 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
             aria-labelledby={titleId}
             onClose={onClose}
             onClick={(event) => event.target === event.currentTarget && close()}
-            className="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(540px,calc(100%-24px))] max-w-none overflow-hidden rounded-[14px] bg-surface text-ink shadow-2xl backdrop:bg-black/30"
+            className="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(540px,calc(100%-24px))] max-w-none overflow-hidden rounded-[14px] border border-line bg-surface dark:border-axis text-ink shadow-2xl backdrop:bg-black/30"
         >
             <div className="flex h-full flex-col">
                 <header className="flex items-start gap-4 border-b border-grid p-6 pb-5">
@@ -71,7 +71,7 @@ export default function BoxPanel({ box: { assembly, title, about }, device, stat
                     <Detail assembly={assembly} status={status} latest={latest} />
                 </div>
 
-                <footer className="flex justify-end gap-3 border-t border-grid bg-page px-6 py-4 text-sm">
+                <footer className="flex justify-end gap-3 border-t border-grid bg-page px-6 py-4 dark:border-axis dark:bg-group text-sm">
                     <button
                         type="button"
                         onClick={close}
