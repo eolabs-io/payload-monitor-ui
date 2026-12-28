@@ -1,39 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 544" role="img" aria-label="Top view of the SparkFun SEN-19895 board">
+<svg xmlns="http://www.w3.org/2000/svg" width="48.23mm" height="33.27mm" viewBox="0 0 345 238" style="--w:345" role="img" aria-label="Top view of the SparkFun SEN-19895 board">
 <style>
 svg{--bg:#fff;--ink:#191919;--muted:#666;--board:#f4f4f4;--main:#1f6fca}
 @media (prefers-color-scheme:dark){svg{--bg:#191919;--ink:#efefef;--muted:#9c9c9c;--board:#242424;--main:#2f7fd6}}
 svg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 path{fill:none}.bg{stroke:none}.board{fill:var(--board);stroke-width:2}.faint{fill:none;stroke:var(--muted);stroke-dasharray:4 5}
-.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}
-text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}.on2{fill:#fff;font-size:14px}
+.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}.lead{stroke:var(--muted);stroke-width:1.2}.dot{fill:var(--ink);stroke:none}
+text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}
 </style>
-<rect width="520" height="544" class="bg"/>
-<rect x="10" y="10" width="500" height="500" rx="14" class="board"/>
-<circle cx="62" cy="61" r="31"/>
-<circle cx="459" cy="61" r="31"/>
-<circle cx="62" cy="456" r="31"/>
-<circle cx="459" cy="456" r="31"/>
-<rect x="16" y="203" width="91" height="112" rx="3"/>
-<text x="61" y="264" text-anchor="middle">Qwiic</text>
-<rect x="418" y="203" width="87" height="112" rx="3"/>
-<text x="461" y="264" text-anchor="middle">Qwiic</text>
-<rect x="230" y="148" width="64" height="64" rx="3" class="main"/>
-<text x="304" y="166" text-anchor="start">MMC5983MA</text>
-<text x="304" y="184" text-anchor="start" class="sub">magnetic field</text>
-<rect x="235" y="289" width="53" height="51" rx="3" class="main"/>
-<text x="304" y="309" text-anchor="start">ISM330DHCX</text>
-<text x="304" y="327" text-anchor="start" class="sub">motion</text>
-<circle cx="136" cy="37" r="11"/>
-<circle cx="185" cy="37" r="11"/>
-<circle cx="235" cy="37" r="11"/>
-<circle cx="284" cy="37" r="11"/>
-<circle cx="334" cy="37" r="11"/>
-<circle cx="383" cy="37" r="11"/>
-<circle cx="136" cy="481" r="11"/>
-<circle cx="185" cy="481" r="11"/>
-<circle cx="235" cy="481" r="11"/>
-<circle cx="284" cy="481" r="11"/>
-<circle cx="334" cy="481" r="11"/>
-<circle cx="383" cy="481" r="11"/>
-<text x="260" y="532" text-anchor="middle">Solder pads</text>
+<rect x="0" y="0" width="345" height="238" class="bg"/>
+<rect x="10" y="28" width="181.7" height="181.7" rx="5" class="board"/>
+<circle cx="29.0" cy="46.4" r="11.3"/>
+<circle cx="173.3" cy="46.4" r="11.3"/>
+<circle cx="29.0" cy="190.1" r="11.3"/>
+<circle cx="173.3" cy="190.1" r="11.3"/>
+<rect x="12.1" y="98.2" width="33.2" height="40.7" rx="1.5"/>
+<rect x="158.3" y="98.2" width="31.6" height="40.7" rx="1.5"/>
+<rect x="89.9" y="78.0" width="23.5" height="23.5" rx="1.5" class="main"/>
+<rect x="91.7" y="129.3" width="19.2" height="18.6" rx="1.5" class="main"/>
+<circle cx="55.8" cy="37.6" r="4"/>
+<circle cx="73.8" cy="37.6" r="4"/>
+<circle cx="91.7" cy="37.6" r="4"/>
+<circle cx="109.7" cy="37.6" r="4"/>
+<circle cx="127.6" cy="37.6" r="4"/>
+<circle cx="145.6" cy="37.6" r="4"/>
+<circle cx="55.8" cy="199.2" r="4"/>
+<circle cx="73.8" cy="199.2" r="4"/>
+<circle cx="91.7" cy="199.2" r="4"/>
+<circle cx="109.7" cy="199.2" r="4"/>
+<circle cx="127.6" cy="199.2" r="4"/>
+<circle cx="145.6" cy="199.2" r="4"/>
+<path class="lead" d="M174.1 118.6L203.7 118.6"/><circle class="dot" cx="174.1" cy="118.6" r="2.5"/>
+<text x="208.7" y="123.6">Qwiic</text>
+<path class="lead" d="M101.8 89.8L203.7 73.4"/><circle class="dot" cx="101.8" cy="89.8" r="2.5"/>
+<text x="208.7" y="78.4">MMC5983MA</text>
+<text x="208.7" y="94.4" class="sub">magnetic field</text>
+<path class="lead" d="M101.4 138.3L203.7 160.6"/><circle class="dot" cx="101.4" cy="138.3" r="2.5"/>
+<text x="208.7" y="165.6">ISM330DHCX</text>
+<text x="208.7" y="181.6" class="sub">motion</text>
+<text x="100.7" y="229.7" text-anchor="middle">Solder pads</text>
 </svg>

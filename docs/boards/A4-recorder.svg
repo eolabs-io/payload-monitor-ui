@@ -1,35 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 544" role="img" aria-label="Top view of the SparkFun DEV-15164 board">
+<svg xmlns="http://www.w3.org/2000/svg" width="48.23mm" height="34.53mm" viewBox="0 0 345 247" style="--w:345" role="img" aria-label="Top view of the SparkFun DEV-15164 board">
 <style>
 svg{--bg:#fff;--ink:#191919;--muted:#666;--board:#f4f4f4;--main:#1f6fca}
 @media (prefers-color-scheme:dark){svg{--bg:#191919;--ink:#efefef;--muted:#9c9c9c;--board:#242424;--main:#2f7fd6}}
 svg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 path{fill:none}.bg{stroke:none}.board{fill:var(--board);stroke-width:2}.faint{fill:none;stroke:var(--muted);stroke-dasharray:4 5}
-.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}
-text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}.on2{fill:#fff;font-size:14px}
+.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}.lead{stroke:var(--muted);stroke-width:1.2}.dot{fill:var(--ink);stroke:none}
+text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}
 </style>
-<rect width="520" height="544" class="bg"/>
-<rect x="10" y="10" width="500" height="500" rx="14" class="board"/>
-<circle cx="62" cy="62" r="32"/>
-<circle cx="458" cy="62" r="32"/>
-<rect x="124" y="38" width="276" height="288" rx="3" class="faint"/>
-<text x="260" y="98" text-anchor="middle">microSD slot</text>
-<text x="260" y="116" text-anchor="middle" class="sub">underneath</text>
-<rect x="18" y="189" width="84" height="123" rx="3"/>
-<text x="60" y="255" text-anchor="middle">Qwiic</text>
-<rect x="416" y="189" width="84" height="123" rx="3"/>
-<text x="458" y="255" text-anchor="middle">Qwiic</text>
-<rect x="192" y="182" width="135" height="130" rx="3" class="main"/>
-<text x="259" y="243" text-anchor="middle" class="on">ATmega328P</text>
-<text x="259" y="261" text-anchor="middle" class="on2">controller</text>
-<circle cx="134" cy="390" r="11"/>
-<circle cx="184" cy="390" r="11"/>
-<circle cx="233" cy="390" r="11"/>
-<circle cx="283" cy="390" r="11"/>
-<circle cx="333" cy="390" r="11"/>
-<circle cx="382" cy="390" r="11"/>
-<circle cx="184" cy="484" r="11"/>
-<circle cx="234" cy="484" r="11"/>
-<circle cx="284" cy="484" r="11"/>
-<circle cx="334" cy="484" r="11"/>
-<text x="260" y="532" text-anchor="middle">Solder pads</text>
+<rect x="0" y="0" width="345" height="247" class="bg"/>
+<rect x="10" y="28" width="181.7" height="190.8" rx="5" class="board"/>
+<circle cx="28.7" cy="47.7" r="11.6"/>
+<circle cx="172.8" cy="47.7" r="11.6"/>
+<rect x="51.2" y="38.9" width="100.4" height="109.7" rx="1.5" class="faint"/>
+<rect x="12.7" y="96.3" width="30.6" height="46.7" rx="1.5"/>
+<rect x="157.5" y="96.3" width="30.6" height="46.7" rx="1.5"/>
+<rect x="76.0" y="93.4" width="49.2" height="49.6" rx="1.5" class="main"/>
+<circle cx="55.1" cy="173.2" r="4"/>
+<circle cx="73.1" cy="173.2" r="4"/>
+<circle cx="91.2" cy="173.2" r="4"/>
+<circle cx="109.2" cy="173.2" r="4"/>
+<circle cx="127.3" cy="173.2" r="4"/>
+<circle cx="145.4" cy="173.2" r="4"/>
+<circle cx="73.2" cy="208.9" r="4"/>
+<circle cx="91.3" cy="208.9" r="4"/>
+<circle cx="109.5" cy="208.9" r="4"/>
+<circle cx="127.6" cy="208.9" r="4"/>
+<path class="lead" d="M172.8 119.7L203.7 119.7"/><circle class="dot" cx="172.8" cy="119.7" r="2.5"/>
+<text x="208.7" y="124.7">Qwiic</text>
+<path class="lead" d="M137.2 75.7L203.7 75.7"/><circle class="dot" cx="137.2" cy="75.7" r="2.5"/>
+<text x="208.7" y="80.7">microSD slot</text>
+<text x="208.7" y="96.7" class="sub">underneath</text>
+<path class="lead" d="M109.9 132.9L203.7 171.1"/><circle class="dot" cx="109.9" cy="132.9" r="2.5"/>
+<text x="208.7" y="176.1">ATmega328P</text>
+<text x="208.7" y="192.1" class="sub">controller</text>
+<text x="100.9" y="238.8" text-anchor="middle">Solder pads</text>
 </svg>

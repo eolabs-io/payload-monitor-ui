@@ -122,7 +122,7 @@ because its magnetic sensor is "unplugged".
 - `resources/js/lib/`: chart arithmetic and the list of instruments
 - `tests/api/`: the contract with the boards
 - `tests/web/`: what people can do
-- `docs/boards/`: a simple drawing of each of the device's boards, from the makers' photos
+- `docs/boards/`: a simple drawing of each of the device's boards, at life size when printed at 100%
 
 ## Good to know
 
