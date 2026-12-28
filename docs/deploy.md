@@ -33,6 +33,11 @@ Cloud sets `APP_ENV`, `APP_DEBUG`, `APP_URL` and `APP_KEY`; leave them out, alon
 `SERVER_HOST` and `SERVER_PORT`. The app answers only to the address in `APP_URL`. Changed
 variables count from the next deploy.
 
+To count visitors with Google Analytics, also set `VITE_GA_MEASUREMENT_ID` to the measurement
+ID of a GA4 web data stream (`G-…`). In that stream's enhanced measurement settings, keep "Page
+changes based on browser history events" on, or only the first page of a visit counts. Without
+the variable, nothing is loaded from Google.
+
 **5. Deploy**, then open `/up` on the site's address. It must answer.
 
 **6. Your account.** There is no public sign-up. In the environment's Commands tab, choose
