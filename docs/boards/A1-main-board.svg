@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 55 1080 495" role="img" aria-label="Top view of the FRDM-RW612 board with its major parts named">
+<style>
+svg{--bg:#fff;--ink:#191919;--muted:#666;--board:#f4f4f4;--main:#1f6fca}
+@media (prefers-color-scheme:dark){svg{--bg:#191919;--ink:#efefef;--muted:#9c9c9c;--board:#242424;--main:#2f7fd6}}
+svg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+path{fill:none}.bg{stroke:none}.board{fill:var(--board);stroke-width:2}.faint{fill:none;stroke:var(--muted);stroke-dasharray:4 5}
+.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}
+text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}.on2{fill:#fff;font-size:14px}
+</style>
+<rect x="-10" y="55" width="1080" height="495" class="bg"/>
+<rect x="130" y="90" width="930" height="392" rx="10" class="board"/>
+<path class="faint" d="M958 90V482"/>
+<circle cx="212" cy="116" r="13"/>
+<circle cx="280" cy="454" r="13"/>
+<circle cx="928" cy="116" r="13"/>
+<circle cx="930" cy="454" r="13"/>
+<rect x="104" y="140" width="70" height="64" rx="8"/>
+<text x="94" y="168" text-anchor="end">USB-C</text>
+<text x="94" y="185" text-anchor="end" class="sub">debugging</text>
+<rect x="96" y="242" width="120" height="122" rx="3"/>
+<text x="156" y="308" text-anchor="middle">Ethernet</text>
+<rect x="104" y="390" width="70" height="68" rx="8"/>
+<text x="94" y="420" text-anchor="end">USB-C</text>
+<text x="94" y="437" text-anchor="end" class="sub">high-speed</text>
+<rect x="230" y="98" width="200" height="44" rx="3"/>
+<path class="pin" d="M240.0 109.0h.01M240.0 131.0h.01M260.0 109.0h.01M260.0 131.0h.01M280.0 109.0h.01M280.0 131.0h.01M300.0 109.0h.01M300.0 131.0h.01M320.0 109.0h.01M320.0 131.0h.01M340.0 109.0h.01M340.0 131.0h.01M360.0 109.0h.01M360.0 131.0h.01M380.0 109.0h.01M380.0 131.0h.01M400.0 109.0h.01M400.0 131.0h.01M420.0 109.0h.01M420.0 131.0h.01"/>
+<rect x="434" y="98" width="156" height="44" rx="3"/>
+<path class="pin" d="M443.8 109.0h.01M443.8 131.0h.01M463.2 109.0h.01M463.2 131.0h.01M482.8 109.0h.01M482.8 131.0h.01M502.2 109.0h.01M502.2 131.0h.01M521.8 109.0h.01M521.8 131.0h.01M541.2 109.0h.01M541.2 131.0h.01M560.8 109.0h.01M560.8 131.0h.01M580.2 109.0h.01M580.2 131.0h.01"/>
+<rect x="304" y="432" width="158" height="44" rx="3"/>
+<path class="pin" d="M313.9 443.0h.01M313.9 465.0h.01M333.6 443.0h.01M333.6 465.0h.01M353.4 443.0h.01M353.4 465.0h.01M373.1 443.0h.01M373.1 465.0h.01M392.9 443.0h.01M392.9 465.0h.01M412.6 443.0h.01M412.6 465.0h.01M432.4 443.0h.01M432.4 465.0h.01M452.1 443.0h.01M452.1 465.0h.01"/>
+<rect x="474" y="432" width="116" height="44" rx="3"/>
+<path class="pin" d="M483.7 443.0h.01M483.7 465.0h.01M503.0 443.0h.01M503.0 465.0h.01M522.3 443.0h.01M522.3 465.0h.01M541.7 443.0h.01M541.7 465.0h.01M561.0 443.0h.01M561.0 465.0h.01M580.3 443.0h.01M580.3 465.0h.01"/>
+<text x="410" y="78" text-anchor="middle">Pin headers</text>
+<text x="447" y="504" text-anchor="middle">Pin headers</text>
+<rect x="243" y="165" width="26" height="26" rx="3"/>
+<text x="277" y="175" text-anchor="start">Temperature</text>
+<text x="277" y="192" text-anchor="start">sensor</text>
+<rect x="372" y="178" width="52" height="52" rx="3"/>
+<text x="434" y="209" text-anchor="start">Debug chip</text>
+<rect x="382" y="302" width="44" height="44" rx="3"/>
+<text x="436" y="329" text-anchor="start">Ethernet chip</text>
+<rect x="644" y="98" width="24" height="148" rx="3"/>
+<path class="pin" d="M656.0 107.2h.01M656.0 125.8h.01M656.0 144.2h.01M656.0 162.8h.01M656.0 181.2h.01M656.0 199.8h.01M656.0 218.2h.01M656.0 236.8h.01"/>
+<rect x="814" y="98" width="24" height="148" rx="3"/>
+<path class="pin" d="M826.0 107.2h.01M826.0 125.8h.01M826.0 144.2h.01M826.0 162.8h.01M826.0 181.2h.01M826.0 199.8h.01M826.0 218.2h.01M826.0 236.8h.01"/>
+<text x="741" y="168" text-anchor="middle">mikroBUS</text>
+<text x="741" y="185" text-anchor="middle" class="sub">add-on socket</text>
+<rect x="778" y="304" width="72" height="72" rx="4" class="main"/>
+<text x="814" y="345" text-anchor="middle" class="on">RW612</text>
+<text x="860" y="337" text-anchor="start">Main chip</text>
+<text x="860" y="354" text-anchor="start" class="sub">and radio</text>
+<rect x="742" y="418" width="40" height="36" rx="3"/>
+<text x="762" y="408" text-anchor="middle">RAM</text>
+<rect x="824" y="408" width="72" height="58" rx="3"/>
+<text x="860" y="442" text-anchor="middle">Flash</text>
+<path d="M617 440V482M636 440V482M655 440V482M674 440V482M693 440V482M712 440V482"/>
+<rect x="608" y="482" width="114" height="58" rx="3"/>
+<text x="665" y="516" text-anchor="middle">Pmod</text>
+<path d="M985 224h40v22h-26v22h26v22h-26v22h26v22"/>
+<text x="1009" y="362" text-anchor="middle">Antenna</text>
+</svg>

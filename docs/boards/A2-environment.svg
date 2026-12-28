@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 544" role="img" aria-label="Top view of the SparkFun SEN-15440 board">
+<style>
+svg{--bg:#fff;--ink:#191919;--muted:#666;--board:#f4f4f4;--main:#1f6fca}
+@media (prefers-color-scheme:dark){svg{--bg:#191919;--ink:#efefef;--muted:#9c9c9c;--board:#242424;--main:#2f7fd6}}
+svg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+path{fill:none}.bg{stroke:none}.board{fill:var(--board);stroke-width:2}.faint{fill:none;stroke:var(--muted);stroke-dasharray:4 5}
+.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}
+text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}.on2{fill:#fff;font-size:14px}
+</style>
+<rect width="520" height="544" class="bg"/>
+<rect x="10" y="10" width="500" height="500" rx="14" class="board"/>
+<circle cx="63" cy="63" r="33"/>
+<circle cx="457" cy="63" r="33"/>
+<circle cx="457" cy="457" r="33"/>
+<rect x="15" y="201" width="90" height="124" rx="3"/>
+<text x="60" y="268" text-anchor="middle">Qwiic</text>
+<rect x="413" y="201" width="92" height="124" rx="3"/>
+<text x="459" y="268" text-anchor="middle">Qwiic</text>
+<rect x="233" y="233" width="55" height="52" rx="3" class="main"/>
+<text x="261" y="309" text-anchor="middle">BME280</text>
+<text x="261" y="327" text-anchor="middle" class="sub">temperature, pressure, humidity</text>
+<circle cx="137" cy="481" r="11"/>
+<circle cx="187" cy="481" r="11"/>
+<circle cx="236" cy="481" r="11"/>
+<circle cx="285" cy="481" r="11"/>
+<circle cx="334" cy="481" r="11"/>
+<circle cx="383" cy="481" r="11"/>
+<text x="260" y="532" text-anchor="middle">Solder pads</text>
+</svg>

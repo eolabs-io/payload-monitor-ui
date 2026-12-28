@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 394" role="img" aria-label="Top view of the Adafruit 6525 board">
+<style>
+svg{--bg:#fff;--ink:#191919;--muted:#666;--board:#f4f4f4;--main:#1f6fca}
+@media (prefers-color-scheme:dark){svg{--bg:#191919;--ink:#efefef;--muted:#9c9c9c;--board:#242424;--main:#2f7fd6}}
+svg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+path{fill:none}.bg{stroke:none}.board{fill:var(--board);stroke-width:2}.faint{fill:none;stroke:var(--muted);stroke-dasharray:4 5}
+.pin{stroke-width:5;stroke-linecap:round}.main{fill:var(--main)}
+text{fill:var(--ink);stroke:none;font-size:15px}.sub{fill:var(--muted);font-size:14px}.on{fill:#fff;font-weight:600}.on2{fill:#fff;font-size:14px}
+</style>
+<rect width="520" height="394" class="bg"/>
+<rect x="10" y="10" width="500" height="350" rx="14" class="board"/>
+<circle cx="61" cy="59" r="31"/>
+<circle cx="464" cy="59" r="31"/>
+<circle cx="61" cy="310" r="31"/>
+<circle cx="464" cy="310" r="31"/>
+<rect x="15" y="120" width="87" height="127" rx="3"/>
+<text x="58" y="188" text-anchor="middle">Qwiic</text>
+<rect x="419" y="120" width="87" height="127" rx="3"/>
+<text x="462" y="188" text-anchor="middle">Qwiic</text>
+<rect x="218" y="17" width="87" height="54" rx="3"/>
+<text x="315" y="49" text-anchor="start">White LED</text>
+<rect x="236" y="160" width="48" height="65" rx="3" class="main"/>
+<text x="294" y="189" text-anchor="start">TCS3448</text>
+<text x="294" y="207" text-anchor="start" class="sub">light sensor</text>
+<circle cx="135" cy="309" r="11"/>
+<circle cx="185" cy="309" r="11"/>
+<circle cx="235" cy="309" r="11"/>
+<circle cx="286" cy="309" r="11"/>
+<circle cx="336" cy="309" r="11"/>
+<circle cx="386" cy="309" r="11"/>
+<text x="260" y="382" text-anchor="middle">Solder pads</text>
+</svg>
