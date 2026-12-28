@@ -119,7 +119,8 @@ because its magnetic sensor is "unplugged".
 - `src/actions/firmware.rs`: keeps releases, and says which board may have which
 - `src/actions/uploads.rs`: saves an upload and picks the commands to send back
 - `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
-- `resources/js/lib/`: chart arithmetic and the list of instruments
+- `resources/js/lib/`: chart arithmetic, the list of instruments and the story of the 3D tour
+- `resources/js/tour/`: the 3D models of the boards for the tour on `/design`
 - `tests/api/`: the contract with the boards
 - `tests/web/`: what people can do
 - `docs/boards/`: a simple drawing of each of the device's boards, at life size when printed at 100%

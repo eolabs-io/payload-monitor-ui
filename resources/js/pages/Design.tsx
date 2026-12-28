@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 
 import Header from '../components/Header';
 import NewTabLink from '../components/NewTabLink';
+import Tour from '../components/Tour';
 import Wiring from '../components/Wiring';
 import { FIRST_LETTERS, INSTRUMENTS, SECOND_LETTERS, chipRows } from '../lib/design';
 
@@ -10,8 +11,6 @@ interface Props {
     device: string | null;
 }
 
-/** Stands in until there is a photo of the complete system. NXP refuses scripted downloads, so it is not kept here. */
-const PICTURE = 'https://www.nxp.com/assets/images/en/dev-board-image/FRDM-RW612-FRONT.jpg?imwidth=600';
 const EXAMPLE = [
     { part: 'V', meaning: 'What it measures: motion' },
     { part: 'T', meaning: 'What it does: transmits' },
@@ -26,37 +25,14 @@ export default function Design({ user, device }: Props) {
             <Header user={user} device={device} current="design" />
 
             <main className="grid grid-cols-1 gap-12 pt-4 pb-8">
-                <div>
-                    <h1 className="text-3xl font-semibold text-balance sm:text-4xl">How the device is made</h1>
-                    <p className="mt-3 max-w-2xl text-muted">
-                        Six boards on one set of four wires. Between them they hold twelve instruments, and each has a
-                        tag that is the same in the code, the log, the drawings and on these pages.
-                    </p>
-                </div>
-
-                <section>
-                    <h2 className="text-xl font-semibold">The complete system</h2>
-                    <figure className="mt-4 max-w-2xl">
-                        <img
-                            src={PICTURE}
-                            alt="The front of the main board, an NXP FRDM-RW612, by itself."
-                            width={640}
-                            height={360}
-                            referrerPolicy="no-referrer"
-                            className="h-auto w-full rounded-lg border border-line bg-white"
-                        />
-                        <figcaption className="mt-2 text-xs text-muted">
-                            Placeholder: NXP’s stock photo of the main board, <code>A1</code>. A picture of the complete
-                            system goes here once it is built.
-                        </figcaption>
-                    </figure>
-                </section>
+                <Tour />
 
                 <section>
                     <h2 className="text-xl font-semibold">Instruments</h2>
                     <p className="mt-1 max-w-2xl text-sm text-muted">
-                        Tags follow ANSI/ISA-5.1, the standard for instrument drawings. A plain circle is a separate
-                        instrument mounted in the field.
+                        Between them the six boards hold twelve instruments. Each has a tag that is the same in the
+                        code, the log, the drawings and on these pages. Tags follow ANSI/ISA-5.1, the standard for
+                        instrument drawings. A plain circle is a separate instrument mounted in the field.
                     </p>
                     <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 text-center sm:grid-cols-4 lg:grid-cols-6">
                         {INSTRUMENTS.map(({ tag, name, unit }) => (
