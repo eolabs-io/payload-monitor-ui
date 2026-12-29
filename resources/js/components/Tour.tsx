@@ -15,6 +15,8 @@ import {
 } from '../lib/tour';
 import { useTour } from '../lib/useTour';
 import type { Picture } from '../tour/scene';
+import BarButton from './BarButton';
+import Fact from './Fact';
 import TourLabels from './TourLabels';
 import TourSteps from './TourSteps';
 
@@ -51,21 +53,13 @@ export default function Tour() {
                     const current = chapter === frame.chapter;
 
                     return (
-                        <button
+                        <BarButton
                             key={chapter.name}
-                            type="button"
-                            aria-current={current ? 'step' : undefined}
+                            name={chapter.name}
+                            current={current ? 'step' : undefined}
+                            filled={progressOf(chapter, time)}
                             onClick={() => seek(chapter.from)}
-                            className={`cursor-pointer py-2 text-left text-sm ${current ? 'font-semibold' : 'text-muted hover:text-ink'}`}
-                        >
-                            <span className="mb-1.5 block h-1 overflow-hidden rounded-full bg-grid">
-                                <span
-                                    className="block h-full bg-ink"
-                                    style={{ width: `${progressOf(chapter, time) * 100}%` }}
-                                />
-                            </span>
-                            {chapter.name}
-                        </button>
+                        />
                     );
                 })}
             </div>
@@ -149,15 +143,6 @@ export default function Tour() {
                 order of the boards along the cable is only an example.
             </p>
         </section>
-    );
-}
-
-function Fact({ name, children }: { name: string; children: ReactNode }) {
-    return (
-        <div className="flex justify-between gap-4 border-b border-line py-1">
-            <dt className="text-muted">{name}</dt>
-            <dd className="font-semibold tabular-nums">{children}</dd>
-        </div>
     );
 }
 

@@ -1,5 +1,6 @@
 //! Which board a page is about. Every page lets a person choose one.
 
+use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
@@ -40,4 +41,11 @@ impl Boards {
 
 fn listing(device: &Device) -> Value {
     json!({ "name": device.name, "last_seen_ms": device.last_seen_at.as_millisecond() })
+}
+
+/// A page on which the device chosen only stays chosen in the links to the other pages.
+pub async fn same_for_every_device(component: &'static str, selection: &Selection) -> laravel::Result<Page> {
+    let Boards { device, .. } = Boards::choose(selection.device.as_deref()).await?;
+
+    Ok(inertia::render(component, props! { device }))
 }

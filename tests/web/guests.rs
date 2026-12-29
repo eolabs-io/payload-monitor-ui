@@ -13,6 +13,7 @@ async fn anyone_can_look_at_every_page(app: Application) {
         ("/readings", "Dashboard"),
         ("/commands", "Commands"),
         ("/design", "Design"),
+        ("/demonstration", "Demonstration"),
     ] {
         app.get(address)
             .await

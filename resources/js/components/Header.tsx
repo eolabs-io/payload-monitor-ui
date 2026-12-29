@@ -3,15 +3,16 @@ import { Link } from '@inertiajs/react';
 interface Props {
     user: { name: string } | null;
     device: string | null;
-    current: 'overview' | 'instruments' | 'readiness' | 'readings' | 'commands' | 'design';
+    current: 'overview' | 'instruments' | 'readiness' | 'readings' | 'commands' | 'design' | 'demonstration';
 }
 
 const PAGES = [
     { id: 'overview', label: 'Overview', path: '/' },
+    { id: 'design', label: 'Design', path: '/design' },
+    { id: 'demonstration', label: 'Demonstration', path: '/demonstration' },
     { id: 'instruments', label: 'Instruments', path: '/instruments' },
     { id: 'readings', label: 'Readings', path: '/readings' },
     { id: 'commands', label: 'Commands', path: '/commands' },
-    { id: 'design', label: 'Design', path: '/design' },
     { id: 'readiness', label: 'Go / no-go', path: '/readiness' },
 ];
 

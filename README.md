@@ -14,6 +14,7 @@ read what they measure. Built with [Laravel for Rust](https://laravel.com/rust/d
   ranges. `/commands` sends a board commands and lists the latest ones. These five
   refresh as soon as a board sends something, and every 5 seconds anyway. `/design` explains how the device is made, starting from
   the firmware's `docs/TAGS.md` and `docs/legend.svg`; update it when they change.
+  `/demonstration` is for recordings of the real board doing what we say it does.
 
 ## Set up
 
@@ -140,6 +141,20 @@ because its magnetic sensor is "unplugged".
   corrects for that, so the shape is not the true colour balance.
 - A reading with an unknown name gets a chart of its own, so new firmware
   works before this app knows the instrument.
+
+## Record a demonstration
+
+`resources/js/lib/demonstrations.ts` lists what we demonstrate. Record the screen and the board
+at the same time, and put the board in the top right corner, clear of the player's controls:
+
+    ffmpeg -i screen.mov -i camera.mov -filter_complex \
+      "[0]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1[s];[1]scale=480:-2[c];[s][c]overlay=W-w-32:32:shortest=1" \
+      -an -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart motion.mp4
+
+If the camera started 1.5 seconds before the screen, put `-ss 1.5` in front of `-i camera.mov`.
+Upload the file to public object storage, not to this repository: Safari only plays videos from
+a server that can send a part of a file, and Laravel Cloud's cache does not always do that. Then
+fill in `recording` with its address, the date and the firmware version.
 
 ## Check
 

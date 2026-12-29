@@ -1,5 +1,6 @@
 mod boards;
 pub mod dashboard;
+pub mod demonstration;
 pub mod design;
 pub mod device_commands;
 pub mod instruments;
