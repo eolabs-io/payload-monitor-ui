@@ -136,6 +136,10 @@ because its magnetic sensor is "unplugged".
   while it updates its firmware.
 - Charts show at most about 300 readings: the last one in each equal part of the
   period, not an average. Short peaks can be missing from longer periods.
+- The capsule on `/instruments` tilts as the device does, by gravity on its accelerometer
+  (`VT-105`). It cannot show which way the device faces, nor any tilt in free fall. Which way
+  the sensor's axes point on the device is assumed: check `upOf` in `resources/js/lib/tilt.ts`
+  on the real board.
 - The dials on `/instruments` run over what each sensor can measure. They are not limits
   for the payload; there are none yet.
 - The light spectrum's dashed line is each band's highest value among those 300 or so

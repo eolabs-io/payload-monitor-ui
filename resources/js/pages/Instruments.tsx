@@ -14,6 +14,7 @@ import { checksFor, dialsFor, lightOf, troubledAssemblies } from '../lib/instrum
 import type { Dial } from '../lib/instruments';
 import { formatValue, valueOf } from '../lib/readings';
 import type { Reading } from '../lib/readings';
+import { tiltText, upOf } from '../lib/tilt';
 import { ago } from '../lib/time';
 import { useLiveUpdates } from '../lib/updates';
 
@@ -33,6 +34,7 @@ const CHECKED = new Set(['Network', 'Clock synced']);
 export default function Instruments({ user, devices, device, now_ms, status, latest, day_highs }: Props) {
     const checks = checksFor(status);
     const dials = dialsFor(latest);
+    const tilt = upOf(latest);
     useLiveUpdates(device);
 
     return (
@@ -70,7 +72,8 @@ export default function Instruments({ user, devices, device, now_ms, status, lat
                                 <AxesTable latest={latest} />
                             </Side>
                             <div className="mx-auto w-full max-w-sm pt-3">
-                                <Capsule troubled={troubledAssemblies(checks)} named={false} />
+                                <Capsule tilt={tilt} troubled={troubledAssemblies(checks)} named={false} />
+                                <p className="text-center text-xs text-muted">{tiltText(tilt)}</p>
                             </div>
                             <Side dials={dials.slice(6)}>
                                 <Facts status={status} latest={latest} />

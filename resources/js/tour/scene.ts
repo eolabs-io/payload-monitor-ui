@@ -49,7 +49,7 @@ function isMesh(item: THREE.Object3D): item is THREE.Mesh<THREE.BufferGeometry, 
 }
 
 /** Frees the graphics memory of everything in a scene. */
-function release(root: THREE.Object3D) {
+export function release(root: THREE.Object3D) {
     const meshes: THREE.Mesh<THREE.BufferGeometry, THREE.Material | THREE.Material[]>[] = [];
     root.traverse((item) => void (isMesh(item) && meshes.push(item)));
     meshes.forEach(({ geometry }) => geometry.dispose());

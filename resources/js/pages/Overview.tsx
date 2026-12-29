@@ -62,8 +62,8 @@ export default function Overview({ user, devices, device, now_ms, status, latest
                     <figure>
                         <Capsule />
                         <figcaption className="mt-2 text-xs text-muted">
-                            The capsule opened up, simplified. The size and place of the device in the payload are only
-                            illustrative.
+                            The capsule opened up, simplified. Point at a board for its name. The size and place of the
+                            device in the payload are only illustrative.
                         </figcaption>
                     </figure>
                 </section>

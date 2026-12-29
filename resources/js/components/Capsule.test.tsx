@@ -3,29 +3,29 @@ import { expect, it } from 'vite-plus/test';
 
 import Capsule from './Capsule';
 
-const labelsOf = (html: string) =>
-    Array.from(html.matchAll(/<text([^>]*)>(A\d)<\/text>/g), ([, attributes, id]) => ({
-        id,
-        x: Number(attributes.match(/ x="([^"]*)"/)?.[1]),
-        red: attributes.includes('var(--critical)'),
-    }));
+const namesIn = (html: string) => Array.from(html.matchAll(/<text[^>]*>(A\d)<\/text>/g), ([, id]) => id);
 
-it('names the boards where they are: the main board, and the others along the cable', () => {
-    const labels = labelsOf(renderToStaticMarkup(<Capsule />));
-    const sensors = labels.filter(({ id }) => id !== 'A1').toSorted((a, b) => a.x - b.x);
+it('hides the boards’ names until one is pointed at', () => {
+    const html = renderToStaticMarkup(<Capsule />);
 
-    expect(labels).toHaveLength(6);
-    expect(sensors.map(({ id }) => id)).toEqual(['A2', 'A3', 'A6', 'A4', 'A5']);
-    expect(labels.some(({ red }) => red)).toBe(false);
+    expect(namesIn(html)).toEqual([]);
+    expect(html.match(/data-board="A\d"/g)).toHaveLength(6);
 });
 
-it('marks only the boards with a problem, with their lines', () => {
+it('always names a board with a problem, in red', () => {
     const html = renderToStaticMarkup(<Capsule troubled={['A3']} />);
 
-    expect(labelsOf(html).filter(({ red }) => red)).toMatchObject([{ id: 'A3' }]);
-    expect(html.match(/stroke="var\(--critical\)"/g)).toHaveLength(1);
+    expect(namesIn(html)).toEqual(['A3']);
+    expect(html).toMatch(/<text[^>]*fill="var\(--critical\)"[^>]*>A3/);
+    expect(html).toContain('Marked because of a problem: A3.');
 });
 
 it('shows the picture of the boards', () => {
-    expect(renderToStaticMarkup(<Capsule />)).toMatch(/<image[^>]*href="[^"]*device[^"]*\.webp"/);
+    expect(renderToStaticMarkup(<Capsule />)).toMatch(/<img[^>]*src="[^"]*device[^"]*\.webp"/);
+});
+
+it('says how the device is tilted, only where it is told', () => {
+    expect(renderToStaticMarkup(<Capsule tilt={[0.5, 0, 0.866]} />)).toContain('Tilted 30°');
+    expect(renderToStaticMarkup(<Capsule tilt={null} />)).toContain('Tilt not known');
+    expect(renderToStaticMarkup(<Capsule />)).not.toMatch(/tilt|level/i);
 });
