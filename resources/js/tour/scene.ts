@@ -6,7 +6,7 @@ import type { Drag } from './staging';
 /** This file needs a browser's 3D graphics, so tests do not reach it. What can be tested is in the others. */
 
 /** Soft lights around the boards, for the metal to reflect. */
-function studio(renderer: THREE.WebGLRenderer) {
+export function studio(renderer: THREE.WebGLRenderer) {
     const room = new THREE.Scene();
     room.background = new THREE.Color(0x55585c);
     const lights: [at: [number, number, number], size: [number, number], strength: number][] = [
@@ -31,7 +31,7 @@ function studio(renderer: THREE.WebGLRenderer) {
     return texture;
 }
 
-function sunlight() {
+export function sunlight() {
     const sun = new THREE.DirectionalLight(0xffffff, 2.6);
     sun.position.set(-55, 120, 45);
     sun.castShadow = true;
@@ -62,7 +62,7 @@ function releaseMaterial(material: THREE.Material) {
     material.dispose();
 }
 
-function createRenderer(canvas: HTMLCanvasElement) {
+export function createRenderer(canvas: HTMLCanvasElement) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;

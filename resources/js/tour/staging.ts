@@ -126,6 +126,7 @@ export function createStaging() {
         board,
         models,
         readings,
+        waves,
         cap,
         moveTo(time: number) {
             moveParts(time);

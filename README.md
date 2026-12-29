@@ -122,6 +122,8 @@ because its magnetic sensor is "unplugged".
 - `src/http/handlers/v1/`: the boards' API; the other handlers are the pages
 - `resources/js/lib/`: chart arithmetic, the list of instruments and the story of the 3D tour
 - `resources/js/tour/`: the 3D models of the boards for the tour on `/design`
+- `scripts/draw-device.mjs`: draws those models as the picture in the capsule. Run
+  `npm run draw:device` when the models change; it needs Chrome
 - `tests/api/`: the contract with the boards
 - `tests/web/`: what people can do
 - `docs/boards/`: a simple drawing of each of the device's boards, at life size when printed at 100%

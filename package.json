@@ -9,6 +9,7 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
+        "draw:device": "node scripts/draw-device.mjs",
         "types:check": "tsc --noEmit",
         "test": "vp test",
         "check": "vp check",
