@@ -144,17 +144,34 @@ because its magnetic sensor is "unplugged".
 
 ## Record a demonstration
 
-`resources/js/lib/demonstrations.ts` lists what we demonstrate. Record the screen and the board
-at the same time, and put the board in the top right corner, clear of the player's controls:
+`resources/js/lib/demonstrations.ts` lists what we demonstrate. It needs the real board; practise
+with `./simulate.sh`, but do not publish that. OBS on a Mac records the browser and an iPhone
+into one video, so they cannot drift apart. Set it up once:
+
+1. Settings, Video: both resolutions 1920x1080, 30 FPS.
+2. Settings, Output: record as MP4 with an H.264 encoder.
+3. Add a "macOS Screen Capture" source of the browser's window, and let it fill the picture.
+4. Add a "Video Capture Device" source, the iPhone's camera. Make it a quarter of the width and
+   put it in the top right corner, clear of the player's controls.
+5. Mute all sound.
+
+For each recording:
+
+1. Put the iPhone on a stand above the board, in landscape. A cable is steadier than wireless.
+2. Make the browser's window 16:9 and zoom in, with nothing important in its top right corner.
+3. For Motion, first set the board to send every second on `/commands`; the default is 10. Turn
+   it slowly, and pause between axes.
+4. Upload the file to public object storage, not to this repository: Safari only plays videos
+   from a server that can send a part of a file, and Laravel Cloud's cache does not always do that.
+5. Fill in `recording` with its address, the date and the firmware version.
+
+Two separate recordings can be joined instead:
 
     ffmpeg -i screen.mov -i camera.mov -filter_complex \
       "[0]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1[s];[1]scale=480:-2[c];[s][c]overlay=W-w-32:32:shortest=1" \
       -an -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart motion.mp4
 
 If the camera started 1.5 seconds before the screen, put `-ss 1.5` in front of `-i camera.mov`.
-Upload the file to public object storage, not to this repository: Safari only plays videos from
-a server that can send a part of a file, and Laravel Cloud's cache does not always do that. Then
-fill in `recording` with its address, the date and the firmware version.
 
 ## Check
 
