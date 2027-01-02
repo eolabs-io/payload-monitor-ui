@@ -1,5 +1,5 @@
 import { valueOf } from './readings';
-import type { Reading } from './readings';
+import type { Readings } from './readings';
 
 /**
  * How the device is tilted, from the pull of gravity on its accelerometer (VT-105). That cannot tell which way it
@@ -25,8 +25,8 @@ const ARRIVED = 0.002;
  * Which direction in the device is up, or null if that is not known. We take the sensor's X to be the device's right,
  * its Y the way from the viewer and its Z up. No maker's page says so: check it when the board is here.
  */
-export function upOf(latest: Reading | null): Vector | null {
-    const [x, y, z] = ['X', 'Y', 'Z'].map((axis) => valueOf(latest, `VT-105${axis}_m/s2`));
+export function upOf(readings: Readings | null): Vector | null {
+    const [x, y, z] = ['X', 'Y', 'Z'].map((axis) => valueOf(readings, `VT-105${axis}_m/s2`));
     if (x === null || y === null || z === null) {
         return null;
     }

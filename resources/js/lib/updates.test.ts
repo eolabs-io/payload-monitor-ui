@@ -1,35 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 
+import { Stream, page, show, stubPage } from './streams.testing';
 import { follow } from './updates';
 
-class Stream extends EventTarget {
-    static open: Stream[] = [];
-
-    constructor(readonly address: string) {
-        super();
-        Stream.open.push(this);
-    }
-
-    close() {
-        Stream.open = Stream.open.filter((stream) => stream !== this);
-    }
-}
-
-const page = Object.assign(new EventTarget(), { hidden: false });
 const news = () => Stream.open.forEach((stream) => stream.dispatchEvent(new Event('update')));
 
-function show(shown: boolean) {
-    page.hidden = !shown;
-    page.dispatchEvent(new Event('visibilitychange'));
-}
-
-beforeEach(() => {
-    vi.useFakeTimers();
-    vi.stubGlobal('EventSource', Stream);
-    vi.stubGlobal('document', page);
-    page.hidden = false;
-    Stream.open = [];
-});
+beforeEach(stubPage);
 
 afterEach(() => {
     vi.useRealTimers();

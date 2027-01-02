@@ -1,3 +1,6 @@
+/** Values by the name of what was measured. */
+export type Readings = Record<string, number | string | null>;
+
 /** One round of readings, as the board sent it. Names are explained in the firmware's docs/TAGS.md. */
 export interface Reading {
     id: string;
@@ -110,7 +113,7 @@ export function columnsOf(readings: Reading[]): string[] {
     return [...names];
 }
 
-export function valueOf(reading: Reading | null | undefined, name: string): number | null {
+export function valueOf(reading: Readings | null | undefined, name: string): number | null {
     const value = reading?.[name];
 
     return typeof value === 'number' ? value : null;

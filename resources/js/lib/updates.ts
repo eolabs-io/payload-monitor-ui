@@ -1,6 +1,8 @@
 import { router, usePoll } from '@inertiajs/react';
 import { useEffect } from 'react';
 
+import { listen } from './streams';
+
 /** Refreshing at least this often shows what changes without news, such as a board that falls silent. */
 const POLL_MS = 5000;
 /** However much news there is, a page refreshes no more often than this. */
@@ -18,7 +20,6 @@ export function useLiveUpdates(device: string | null) {
 
 /** Calls `refresh` when there is news, unless the page is hidden. Returns how to stop. */
 export function follow(address: string, refresh: (done: () => void) => void): () => void {
-    let stream: EventSource | null = null;
     let steps = 0; // left until the next refresh may start
     let again = false;
 
@@ -36,31 +37,12 @@ export function follow(address: string, refresh: (done: () => void) => void): ()
             refresh(step);
         }
     };
-    const open = () => {
-        stream = new EventSource(address);
-        stream.addEventListener('update', start);
-    };
-    const close = () => {
-        stream?.close();
-        stream = null;
-        again = false;
-    };
-    // Browsers allow few open streams, so a hidden page gives its own up.
-    const showOrHide = () => {
-        close();
-        if (!document.hidden) {
-            open();
-            start();
-        }
-    };
 
-    if (!document.hidden) {
-        open();
-    }
-    document.addEventListener('visibilitychange', showOrHide);
-
-    return () => {
-        document.removeEventListener('visibilitychange', showOrHide);
-        close();
-    };
+    return listen(address, {
+        hear: start,
+        shown: start,
+        hidden: () => {
+            again = false;
+        },
+    });
 }

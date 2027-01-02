@@ -12,9 +12,10 @@ import { STATES, factsOf, problemName } from '../lib/device';
 import type { Status } from '../lib/device';
 import { checksFor, dialsFor, lightOf, troubledAssemblies } from '../lib/instruments';
 import type { Dial } from '../lib/instruments';
+import { useMotion } from '../lib/motion';
 import { formatValue, valueOf } from '../lib/readings';
 import type { Reading } from '../lib/readings';
-import { tiltText, upOf } from '../lib/tilt';
+import { tiltText } from '../lib/tilt';
 import { ago } from '../lib/time';
 import { useLiveUpdates } from '../lib/updates';
 
@@ -31,10 +32,10 @@ interface Props {
 /** These have a check of their own. */
 const CHECKED = new Set(['Network', 'Clock synced']);
 
-export default function Instruments({ user, devices, device, now_ms, status, latest, day_highs }: Props) {
+export default function Instruments({ user, devices, device, now_ms, status, latest: sent, day_highs }: Props) {
+    const { latest, tilt } = useMotion(device, sent);
     const checks = checksFor(status);
     const dials = dialsFor(latest);
-    const tilt = upOf(latest);
     useLiveUpdates(device);
 
     return (
