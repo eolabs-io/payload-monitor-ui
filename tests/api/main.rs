@@ -3,6 +3,7 @@
 mod commands;
 mod firmware;
 mod keys;
+mod motion;
 mod samples;
 mod status;
 

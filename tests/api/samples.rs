@@ -13,7 +13,7 @@ async fn saves_readings_as_they_were_sent(app: Application) {
         .json(upload(vec![reading.clone()]))
         .await
         .assert_ok()
-        .assert_exact_json(json!({ "saved": 1, "commands": [] }));
+        .assert_exact_json(json!({ "saved": 1, "commands": [], "watched": false }));
 
     let stored = list(&app, "/v1/samples").await;
     assert_eq!(stored[0].to_string(), reading.to_string());
@@ -27,7 +27,7 @@ async fn saves_each_reading_once_but_counts_it_as_saved(app: Application) {
         .token(DEVICE_KEY)
         .json(upload(vec![sample(2), sample(3)]))
         .await
-        .assert_exact_json(json!({ "saved": 2, "commands": [] }));
+        .assert_exact_json(json!({ "saved": 2, "commands": [], "watched": false }));
 
     assert_eq!(list(&app, "/v1/samples").await, [sample(3), sample(2), sample(1)]);
 }
@@ -50,7 +50,7 @@ async fn accepts_a_request_without_readings(app: Application) {
         .json(upload(vec![]))
         .await
         .assert_ok()
-        .assert_exact_json(json!({ "saved": 0, "commands": [] }));
+        .assert_exact_json(json!({ "saved": 0, "commands": [], "watched": false }));
 }
 
 #[laravel::test]

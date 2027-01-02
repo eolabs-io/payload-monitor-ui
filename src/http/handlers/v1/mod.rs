@@ -2,6 +2,7 @@
 
 pub mod commands;
 pub mod firmware;
+pub mod motion;
 pub mod samples;
 pub mod status;
 

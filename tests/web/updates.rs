@@ -4,21 +4,10 @@ use std::time::Duration;
 
 use app::updates::Updates;
 use axum::body::Body;
-use axum::http::Request;
 use http_body_util::BodyExt;
 use laravel::testing::prelude::*;
-use tower::ServiceExt;
 
-use crate::receive;
-
-/// Opens the stream as a page does, without waiting for its end.
-async fn listen(app: &Application, address: &str) -> Body {
-    let request = Request::get(address).body(Body::empty()).unwrap();
-    let response = app.clone().into_router().oneshot(request).await.unwrap();
-    assert_eq!(response.status(), 200);
-    assert_eq!(response.headers()["content-type"], "text/event-stream");
-    response.into_body()
-}
+use crate::{listen, receive};
 
 /// Whether there is news within a moment.
 async fn hears_news(stream: &mut Body) -> bool {

@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    dashboard, demonstration, design, device_commands, instruments, login, overview, readiness, updates,
+    dashboard, demonstration, design, device_commands, instruments, login, motion, overview, readiness, updates,
 };
 
 pub fn routes(route: &mut Router) {
@@ -18,6 +18,7 @@ pub fn routes(route: &mut Router) {
     route.get("/design", design::show);
     route.get("/demonstration", demonstration::show);
     route.get("/updates", updates::stream);
+    route.get("/motion", motion::stream);
     route.get("/commands", device_commands::index);
 
     route.middleware(Authenticate).group(|route| {

@@ -72,6 +72,18 @@ impl Upload {
     }
 }
 
+/// How a board moves at this moment: its name, and the readings by theirs.
+pub fn parse_motion(body: &[u8]) -> Checked<(String, Value)> {
+    let mut message = parse_object(body)?;
+    let device = parse_device(&message)?;
+    message.shift_remove("device");
+    for (name, value) in &message {
+        require(is_measurement(value), format!("{name} must be a number or null"))?;
+    }
+
+    Ok((device, Value::Object(message)))
+}
+
 fn parse_object(body: &[u8]) -> Checked<Map<String, Value>> {
     match serde_json::from_slice(body) {
         Ok(Value::Object(object)) => Ok(object),

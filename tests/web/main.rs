@@ -6,14 +6,18 @@ mod device_commands;
 mod guests;
 mod instruments;
 mod login;
+mod motion;
 mod overview;
 mod readiness;
 mod updates;
 mod users;
 
 use app::testing::{ADMIN_KEY, DEVICE_KEY};
+use axum::body::Body;
+use axum::http::Request;
 use laravel::testing::prelude::*;
 use serde_json::Value;
+use tower::ServiceExt;
 
 /// 2026-12-24 18:00:00 UTC, when every test here takes place.
 pub const NOW_MS: i64 = 1_798_135_200_000;
@@ -41,6 +45,15 @@ pub async fn release(app: &Application, version: &str) {
         .body(file)
         .await
         .assert_ok();
+}
+
+/// Opens an event stream as a page does, without waiting for its end.
+pub async fn listen(app: &Application, address: &str) -> Body {
+    let request = Request::get(address).body(Body::empty()).unwrap();
+    let response = app.clone().into_router().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), 200);
+    assert_eq!(response.headers()["content-type"], "text/event-stream");
+    response.into_body()
 }
 
 fn message(device: &str, number: u32, age_s: i64) -> Value {

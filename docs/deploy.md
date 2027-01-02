@@ -53,6 +53,10 @@ device key from step 4.
 - Data is in MySQL there, and in an SQLite file on your own computer. They do not share it.
 - Open pages refresh as soon as a board sends something. With more than one copy (replica) of
   the app, a page may be at another copy than the board, and then waits up to 5 seconds.
+- Movements reach only the pages opened at the copy of the app that the board happens to send to.
+  For the Instruments page to follow a board smoothly, run one copy.
+- While anyone has the Instruments page open and visible, the board sends about six small requests
+  a second. They are not stored, but Cloud counts them as requests.
 - A board calls every few seconds, so the environment never gets to sleep, and is paid for
   all the time while a board is on.
 - `Laravel Rust needs the [database-mysql] feature` means that the feature is missing from

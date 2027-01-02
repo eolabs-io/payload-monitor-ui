@@ -6,6 +6,7 @@ pub mod firmware;
 pub mod http;
 pub mod messages;
 pub mod models;
+pub mod motion;
 pub mod readiness;
 pub mod routes;
 pub mod testing;
